@@ -1,11 +1,233 @@
+<div align="center">
+
+<img src="public/assets/images/wildferret-hero-greeting.webp" alt="A white ferret in round glasses and a tweed jacket waving beside a monitor of code" width="640" />
+
 # wildferret-blog
 
-Hi there, and welcome to my personal blog!
+[**blog.wildferret.dev**](https://blog.wildferret.dev/)
+
+[![Astro](https://img.shields.io/badge/Astro_7-BC52EE?logo=astro&logoColor=white)](https://astro.build/)
+[![React](https://img.shields.io/badge/React_19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+
+[한국어](#한국어) · [English](#english)
+
+</div>
+
+---
+
+# 한국어
+
+안녕하세요, 제 개인 블로그에 오신 걸 환영해요!<br />
+들러 주셔서 고마워요 👋🏻
+
+> [!NOTE]
+> 스크립트 표, 프로젝트 트리, 아일랜드 표 전체는 코드에서 자동으로 만들어지기 때문에 아래
+> [English](#english) 절에만 있어요. 두 언어의 내용이 다르면 English 쪽이 기준입니다.
+
+## 🧰 기술 스택
+
+| 레이어        | 선택                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| 프레임워크    | Astro 7 (정적 출력, `@astrojs/cloudflare`로 배포)                         |
+| UI            | React 19 아일랜드, TypeScript 5 (strict)                                  |
+| 디자인 시스템 | [Astryx](https://github.com/facebook/astryx) (`@astryxdesign/core`)       |
+| 스타일        | Astryx 시맨틱 컬러 토큰 위의 Tailwind CSS 4 (`@tailwindcss/vite`)         |
+| 라우팅        | 파일 기반 (`src/pages/`), 언어별로 미리 렌더링한 트리 하나씩, 라우터 없음 |
+
+## ✅ 준비물
+
+- **Node.js 22.23.4 이상**: Astro 7.4가 요구해요 (`engines.node: >=22.23.4`).
+- **pnpm 12**: `corepack enable`을 하면 Corepack이 고정된 버전을 알아서 켜 줘요. pnpm
+  설정은 `package.json`이 아니라 `pnpm-workspace.yaml`에 있어요.
+
+## 🚀 설치
+
+```bash
+pnpm install   # lefthook git 훅도 함께 설치돼요
+```
+
+## 📜 자주 쓰는 명령
+
+| 명령         | 설명                                           |
+| ------------ | ---------------------------------------------- |
+| `pnpm dev`   | 개발 서버 (`astro dev`)                        |
+| `pnpm build` | 타입 검사(`astro check`) 후 `dist/`로 빌드     |
+| `pnpm lint`  | ESLint (저장소 자체 규칙 `eslint-rules/` 포함) |
+| `pnpm test`  | Vitest: 단위·린트 규칙·스크립트 테스트         |
+
+전체 명령 목록과 프로젝트 구조는 아래 [English](#english) 절의 Scripts, Project layout에 있어요.
+
+페이지와 컴포넌트는 `src/data`를 직접 읽지 않고 항상 `src/content/service.ts`를 거쳐요. 레이어
+경계는 린트 규칙이 지켜요. [ADR 0001](docs/adr/0001-layered-architecture.md)을 참고하세요.
+
+## 🌏 언어
+
+모든 페이지는 세 번 빌드돼요. `/`의 한국어(정본), `/kr/…`의 같은 한국어, `/en/…`의 영어예요.
+언어는 클라이언트 상태가 아니라 항상 URL에 담겨요. UI 문구는 모두 `src/copy/strings.ts`에 있어서,
+번역이 빠지면 한국어가 `/en/`으로 새는 대신 타입 에러가 나요. 영어판이 없는 글은 영어 목록에서
+그냥 빠져요.
+
+## 🏝️ 렌더링 방식
+
+모든 경로는 빌드할 때 실제 HTML 파일로 미리 렌더링되고, 무언가가 명시적으로 요청하지 않는 한
+페이지는 JavaScript를 싣지 않아요. `.astro` 파일에서 쓰는 Astryx 표시용 컴포넌트(`Heading`,
+`Text`, `ClickableCard`, …)는 정적 HTML로 렌더링되어 아무것도 싣지 않아요.
+
+하이드레이션되는 아일랜드는 몇 개뿐이고, 각자 가능한 한 늦게 로드돼요. 목록과 이유는 아래
+[English](#english) 절의 Rendering model 표에 있어요(코드에서 자동으로 만들어져요).
+
+다른 곳의 `client:*`는 린트 규칙이 막아요. [CLAUDE.md](CLAUDE.md)의 Islands policy를 참고하세요.
+
+## 🎨 디자인, 글꼴, 테마
+
+이 사이트는 **Astryx**의 타이포그래피와 컴포넌트([ADR 0002](docs/adr/0002-astryx-design-system.md)),
+그리고 Astryx [stone](https://astryx.atmeta.com/themes?theme=stone) 테마의 라이트·다크 색에 차분한
+인디고 강조색을 더해 써요([ADR 0005](docs/adr/0005-stone-colors-and-astryx-lint.md)).
+`src/styles/astryx/wildferretTheme.ts`의 테마는 `stoneColors.ts`에서 색을 가져오고, 웹폰트를 바꾸고,
+타입 스케일의 기준을 16px로 올리고, 본문을 15px·행간 1.9로 맞춰요
+([ADR 0007](docs/adr/0007-article-reading-type.md)). 모든 페이지는 768px 너비의 한 칼럼을 공유하고,
+홈은 Astryx의 Library 템플릿을 따라 검색창, 카테고리 필, 선으로 나뉜 글 목록(왼쪽에 정사각형
+그림, 오른쪽에 카테고리·제목·두 줄 요약·날짜)으로 이루어져 있어요
+([ADR 0003](docs/adr/0003-library-layout-and-reading-scale.md),
+[ADR 0006](docs/adr/0006-reading-layout-revisions.md)에서 수정).
+
+Astryx 컴포넌트와 Astryx 시맨틱 토큰만 써요. 날 hex 값이나 Tailwind 기본 팔레트 클래스는 쓰지
+않아요. 예전 토큰 이름(`text-ink-900`, `bg-paper-warm`, …)은 `global.css`에서 Astryx 토큰의
+별칭으로 여전히 동작해요.
+
+본문 글꼴은 **나눔스퀘어 네오**예요. `src/styles/global.css`에서 `@font-face`로 선언하고 네이버
+웹폰트 CDN에서 받아요. 글꼴이 바뀌는 동안에는 `Base.astro`에서 jsDelivr로 불러오는
+**Pretendard**가 대신 보여요.
+
+다크 모드는 `color-scheme`을 따라요. Astryx 토큰이 `light-dark()` 값이라 `dark:` 변형이 거의
+필요 없어요. `<head>`의 `is:inline` 스크립트가 첫 페인트 _전에_ 저장된 설정이나 시스템 설정을
+읽어서, 밝은 화면이 번쩍이지 않아요. `ThemeToggle`은 테마를 바꾸고 선택을 `localStorage`에
+저장해요. 독자가 직접 고르기 전까지는 OS 설정을 따라가요.
+
+## ✍️ 글쓰기
+
+글은 한국어로 써요. 글의 데이터는 모두 `src/data/`에 있어요:
+
+1. `src/data/article-content/my-article.ts`를 만들고 본문을 템플릿 리터럴로 내보내요:
+   ```ts
+   export const myArticleContent = `...`
+   ```
+2. `src/data/articles.ts`에 `loadContent` 동적 import를 추가해요.
+3. `articles` 배열 맨 앞에 메타데이터(`slug`, `title`, `subtitle`, `date`, `category`, 선택 사항인
+   `cardImage`)와 로더를 담은 항목을 추가해요.
+
+본문은 빌드할 때 `getStaticPaths`에서 읽어요. 그래서 `loadContent`가 깨지면 브라우저에서 조용히
+망가지는 대신 `pnpm build`가 실패해요.
+
+**영어판은 알아서 써져요.** 한국어 글을 커밋하면 git 훅이 번역을 두 번째 커밋으로 붙여요. 푸시할
+때는 GitHub 워크플로가 훅이 놓친 걸 잡아요. 어느 쪽이든 사람이 PR에서 검토해요. 이미지 속 글자는
+번역되지 않고, 나중에 한국어를 고쳐도 영어판에 반영되지 않아요. 번역된 글을 고쳤다면
+`/translate-articles <slug>`를 다시 돌려 주세요. [CLAUDE.md](CLAUDE.md)의 Automatic Translation을
+참고하세요.
+
+**카드 썸네일도 마찬가지예요.** `cardImage` 없이 커밋한 글에는 커밋이 하나 더 붙어요. Codex CLI가
+`scripts/card-image-prompt.md`의 공용 프롬프트로, 기존 카드와 같은 화풍으로 글 요약을 보고 그려요.
+다시 그리려면 `pnpm card:generate <slug>`를 실행하세요. 로그인된 `codex`가 필요하고, 푸시하기 전에
+그림을 꼭 확인하세요. [CLAUDE.md](CLAUDE.md)의 Card Images를 참고하세요.
+
+### 본문 형식
+
+블록은 빈 줄로 나눠요. 지원하는 문법:
+
+| 문법                                    | 렌더링 결과                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| `## 제목` / `### 제목`                  | 절 제목                                                                       |
+| `> text`                                | 인용                                                                          |
+| `- item`                                | 순서 없는 목록 (한 블록 안의 연속된 줄)                                       |
+| `1. item`                               | 순서 있는 목록                                                                |
+| `\| a \| b \|`                          | 표 (파이프로 구분된 연속된 줄)                                                |
+| `---`                                   | 가로 구분선                                                                   |
+| `~~~lang … ~~~`                         | 코드 블록 — 템플릿 리터럴 안에서 이스케이프하지 않도록 백틱 대신 `~~~`를 써요 |
+| `![alt](path "caption")`                | 이미지, 한 블록에 단독으로. 캡션은 선택                                       |
+| `**bold**`, `` `code` ``, `[text](url)` | 인라인 서식                                                                   |
+| 본문 맨 앞의 `## 요약` + `- ` 목록      | 요약 카드 (제목은 TL;DR이나 Summary여도 돼요). 바로 뒤의 `---`는 빠져요       |
+
+빈 줄 없이 이어진 이미지 줄이 두 개 이상이면 한 줄에 나란히 놓이고(휴대폰에서는 위아래로 쌓여요),
+각자 캡션을 가져요. 파싱과 안전한 인라인 서식은 `src/content/parser.ts`에 있어요.
+
+### 이미지와 링크
+
+이미지는 `public/assets/images/`에 넣고, `articles.ts`에서는 슬래시로 시작하되 base 접두사 없이
+적어요(예: `/assets/images/my-image.png`). 모든 에셋 URL은 렌더링할 때 `src/shared/assetUrl.ts`의
+`resolveAssetUrl()`이 처리해요. 상대 URL에는 base 경로를 붙이고, `https://`로 시작하는 절대 URL과
+`#fragment`는 그대로 둬요.
+
+같은 글의 다른 절로 가려면 그 제목의 프래그먼트를 써요: `[지시 파일 정리 기준](#지시-파일-정리-기준)`.
+모든 `##`/`###` 제목은 텍스트로 `id`를 얻어요(소문자로, 문장부호는 빼고, 공백은 하이픈으로. 한글은
+그대로). 그래서 번역본은 자기 제목의 프래그먼트로 링크해요. 제목을 바꾸면 프래그먼트도 바뀌고,
+아무것도 가리키지 않는 `#` 링크가 남아 있으면 `pnpm test`가 실패해요.
+
+내부 _경로_ 링크는 별개의 문제예요. Astro는 `<a href>`에 base 경로를 붙여 주지 않고, 링크는 독자가
+들어온 언어도 유지해야 해요. `src/shared/i18n.ts`의 `localeHref(locale, '/about')`을 쓰고, 내비게이션
+강조에는 `isActiveInLocale()`을 써요. 맨 `href="/about"`이나 하드코딩한 base 경로는 절대 쓰지
+마세요. 둘 다 린트 규칙이 잡아요.
+
+## ☁️ 배포
+
+사이트는 루트 경로의 Cloudflare Worker 하나로 배포돼요. 그래서
+[`astro.config.mjs`](astro.config.mjs)는 기본으로 `base: '/'`를 써요. 경로 접두사 아래에서 사이트를
+서빙하는 호스트용으로 빌드하려면 `BASE_PATH` 환경 변수를 설정하세요. base를 신경 쓰는 모든 코드는
+`import.meta.env.BASE_URL`을 읽어요. 에셋은 `resolveAssetUrl()`, 내부 링크는 `localeHref()` /
+`href()`를 거쳐요.
+
+Astro는 페이지마다 HTML 파일을 하나씩 미리 렌더링하고(`dist/client/about/index.html`,
+`dist/client/en/article/<slug>/index.html`, …) 정적 에셋으로 서빙해요. 그래서 깊은 링크가 바로
+열리고, 관리할 SPA 리다이렉트 장치도 없어요. 모르는 경로에는 미리 렌더링한
+`dist/client/404.html`이 나가요. Worker 코드로 실행되는 경로는 없고, `@astrojs/cloudflare` 어댑터는
+정적 파일을 Worker용으로 묶기만 해요.
+
+## 🧪 테스트와 검사
+
+`pnpm test`는 글 파서(블록 나누기, 코드 블록, 안전한 인라인 서식), 콘텐츠 서비스, i18n, 기기 내
+요약기, 린트 규칙, 스크립트를 다뤄요. 글 문법을 늘릴 때는 파서 테스트 케이스를 추가하세요.
+
+git 훅(lefthook)은 커밋할 때 `eslint --fix`, Prettier, 낡은 코드 검사(`scripts/stale-check.mjs`:
+Claude Code가 스테이징된 변경에서 틀려진 주석과 안 쓰는 코드를 찾아요)를 돌리고, 그다음 카드 이미지,
+번역, 문서 동기화 훅을 돌려요. 푸시 전에는 번역 검사, 문서 검사(`pnpm docs:status`), `pnpm build`,
+`pnpm test`를 돌려요.
+
+[`docs/sbom/`](docs/sbom/README.md)의 소프트웨어 자재 명세서(SBOM)는 `pnpm sbom:write`가 락파일에서
+만들어요. `pnpm-lock.yaml`이 바뀌는 PR에서는 다시 돌려 주세요.
+
+## 🤖 자동화
+
+GitHub Actions 네 개가 연결돼 있어요:
+
+- [`claude-code-review.yml`](.github/workflows/claude-code-review.yml)은 봇이 연 것을 뺀 모든 PR을
+  리뷰해요(Renovate PR은 건너뛰어요).
+- [`claude.yml`](.github/workflows/claude.yml)은 이슈, PR, 리뷰 댓글의 `@claude` 멘션에 답해요.
+- [`translate-articles.yml`](.github/workflows/translate-articles.yml)은 영어판 없이 푸시된 한국어
+  글의 영어판을 써요.
+- [`sync-docs.yml`](.github/workflows/sync-docs.yml)은 저장소 구조를 바꾸는 푸시 뒤에 README와
+  CLAUDE.md를 갱신해요.
+
+의존성 업데이트는 [`renovate.json`](renovate.json)으로 설정한 Renovate가 맡아요. pnpm 12가 하루가
+안 된 릴리스는 설치를 거부하기 때문에, 릴리스가 하루 지난 뒤에만 PR을 열어요. 또 Astryx 패키지들,
+그리고 Astro와 `wrangler`를 묶어서, 함께 움직여야 하는 패키지가 PR 하나로 오게 해요.
+
+아래 English 절의 스크립트·아일랜드 표와 프로젝트 트리는 `<!-- docs:… -->` 마커 사이에서 코드로부터
+만들어져요. 행이 아니라 설명을 고치세요. 나머지 문서는 파일, 스크립트, 아일랜드, 외부 호스트가
+바뀔 때마다 `/sync-docs`가 검토해요. 그런 커밋 직후에 로컬 git 훅이 돌고, 훅이 놓친 건 워크플로가
+잡아요. [CLAUDE.md](CLAUDE.md)의 Docs Sync를 참고하세요.
+
+<p align="right"><a href="#wildferret-blog">↑ 맨 위로</a></p>
+
+---
+
+# English
+
+Hi there, and welcome to my personal blog!<br />
 Thanks for stopping by 👋🏻
 
-**Live site:** [blog.wildferret.dev](https://blog.wildferret.dev/)
-
-## Tech stack
+## 🧰 Tech stack
 
 | Layer         | Choice                                                                  |
 | ------------- | ----------------------------------------------------------------------- |
@@ -15,20 +237,20 @@ Thanks for stopping by 👋🏻
 | Styling       | Tailwind CSS 4 (`@tailwindcss/vite`) on Astryx's semantic color tokens  |
 | Routing       | File-based (`src/pages/`), one prerendered tree per language, no router |
 
-## Prerequisites
+## ✅ Prerequisites
 
 - **Node.js 22.23.4+**: required by Astro 7.4 (`engines.node: >=22.23.4`).
 - **pnpm 12**: Corepack enables the pinned version automatically with
   `corepack enable`. pnpm settings live in `pnpm-workspace.yaml`, not in
   `package.json`.
 
-## Setup
+## 🚀 Setup
 
 ```bash
 pnpm install   # also installs the lefthook git hooks
 ```
 
-## Scripts
+## 📜 Scripts
 
 <!-- docs:scripts:start -->
 <!-- Generated by `pnpm docs:write` from the code; only the prose cells are kept. Edit those, not the rows. -->
@@ -57,7 +279,7 @@ pnpm install   # also installs the lefthook git hooks
 
 <!-- docs:scripts:end -->
 
-## Project layout
+## 🗂️ Project layout
 
 <!-- docs:layout:start -->
 <!-- Generated by `pnpm docs:write` from the code; only the prose cells are kept. Edit those, not the rows. -->
@@ -121,7 +343,7 @@ Pages and components read data through `src/content/service.ts`, never from
 `src/data` directly. A lint rule enforces the layer boundaries. See
 [ADR 0001](docs/adr/0001-layered-architecture.md).
 
-## Languages
+## 🌏 Languages
 
 Every page is built three times: Korean at `/` (canonical), the same Korean at
 `/kr/…`, and English at `/en/…`. Language lives in the URL, never in client
@@ -129,7 +351,7 @@ state. All UI text is in `src/copy/strings.ts`, so a missing translation is a
 type error rather than Korean leaking into `/en/`. A post with no English
 version is simply left out of the English index.
 
-## Rendering model
+## 🏝️ Rendering model
 
 Every route is prerendered to a real HTML file at build time, and pages ship no
 JavaScript unless something explicitly asks for it. Astryx display components
@@ -152,7 +374,7 @@ There are exactly three hydrated islands, each loaded as late as it can be:
 A lint rule rejects `client:*` anywhere else. See the Islands policy in
 [CLAUDE.md](CLAUDE.md).
 
-## Design, fonts and theme
+## 🎨 Design, fonts and theme
 
 The site uses **Astryx's** typography and components
 ([ADR 0002](docs/adr/0002-astryx-design-system.md)) and the colors of Astryx's
@@ -181,7 +403,7 @@ resolves the saved or system preference _before_ first paint, so there is no
 light flash. `ThemeToggle` flips the theme and saves the choice to
 `localStorage`. Until the reader picks a side, it keeps following the OS.
 
-## Writing articles
+## ✍️ Writing articles
 
 Write the post in Korean. Its data lives entirely in `src/data/`:
 
@@ -251,7 +473,7 @@ arrived in. Use `localeHref(locale, '/about')` from `src/shared/i18n.ts` (and
 `isActiveInLocale()` for nav highlighting). Never write a bare `href="/about"`,
 and never hardcode a base path prefix. A lint rule catches both.
 
-## Deployment
+## ☁️ Deployment
 
 The site is deployed as one Cloudflare Worker at the root path, so
 [`astro.config.mjs`](astro.config.mjs) uses `base: '/'` by default. Set the
@@ -266,7 +488,7 @@ paths get the prerendered `dist/client/404.html`.
 No route runs as Worker code; the `@astrojs/cloudflare` adapter only packages
 the static files for the Worker.
 
-## Tests and checks
+## 🧪 Tests and checks
 
 `pnpm test` covers the article parser (block splitting, fenced code, the safe
 inline formatter), the content service, i18n, the on-device summarizer, the
@@ -284,7 +506,7 @@ The software bill of materials in [`docs/sbom/`](docs/sbom/README.md) is
 generated from the lockfile by `pnpm sbom:write`. Re-run it in any PR that changes
 `pnpm-lock.yaml`.
 
-## Automation
+## 🤖 Automation
 
 Four GitHub Actions are wired up:
 
@@ -309,3 +531,5 @@ their rows. The rest of both docs is reviewed by `/sync-docs` whenever files,
 scripts, islands or external hosts change. A local git hook runs it right after
 such a commit, and the workflow catches anything the hook missed. See Docs Sync
 in [CLAUDE.md](CLAUDE.md).
+
+<p align="right"><a href="#wildferret-blog">↑ Back to top</a></p>
