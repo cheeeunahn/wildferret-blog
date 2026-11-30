@@ -76,13 +76,8 @@ pnpm install   # lefthook git 훅도 함께 설치돼요
 페이지는 JavaScript를 싣지 않아요. `.astro` 파일에서 쓰는 Astryx 표시용 컴포넌트(`Heading`,
 `Text`, `ClickableCard`, …)는 정적 HTML로 렌더링되어 아무것도 싣지 않아요.
 
-하이드레이션되는 아일랜드는 딱 세 개이고, 각자 가능한 한 늦게 로드돼요:
-
-| 아일랜드         | 하이드레이션        | 이유                                                               |
-| ---------------- | ------------------- | ------------------------------------------------------------------ |
-| `ThemeToggle`    | `client:only`       | 첫 렌더에서 `document`를 읽어요. 감싼 요소가 헤더 자리를 잡아 둬요 |
-| `CategoryFilter` | `client:load`       | 홈 툴바가 바로 보여요. 카드에 `hidden`만 붙였다 뗐다 해요          |
-| `AiSummary`      | `client:summarizer` | Chrome 내장 AI가 있는 브라우저에서만 로드돼요                      |
+하이드레이션되는 아일랜드는 몇 개뿐이고, 각자 가능한 한 늦게 로드돼요. 목록과 이유는 아래
+[English](#english) 절의 Rendering model 표에 있어요(코드에서 자동으로 만들어져요).
 
 다른 곳의 `client:*`는 린트 규칙이 막아요. [CLAUDE.md](CLAUDE.md)의 Islands policy를 참고하세요.
 
