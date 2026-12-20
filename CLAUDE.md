@@ -16,7 +16,7 @@ pnpm preview                  # serve dist/ locally (at the configured base path
 pnpm lint                     # ESLint
 pnpm format                   # prettier --write over the repo (the pre-commit hook does this for staged files)
 pnpm format:check             # prettier --check, no writes
-pnpm test                     # Vitest: unit, lint-rule and script tests (see below)
+pnpm test                     # Vitest: unit, lint-rule, script and docs tests (see below)
 pnpm translation:status       # which articles have no English version yet
 pnpm translate                # write the missing English versions (opens Claude Code)
 pnpm card:status              # which articles have no card thumbnail yet
@@ -48,7 +48,7 @@ Run what the change needs, not everything:
 - **Logic** (`src/content`, `src/shared`, `src/client`, `src/directives`, `scripts/`, `eslint-rules/`): `pnpm test` and `pnpm lint`.
 - **`pnpm-lock.yaml` changed:** `pnpm sbom:write`, and commit its output (see SBOM).
 - **A file, script, island or external host added, removed or renamed:** `pnpm docs:status` (see Docs Sync).
-- **Docs only:** nothing beyond the pre-commit formatting.
+- **Docs only:** `pnpm exec vitest run scripts/docs.test.js` (see Docs Sync).
 
 If you could not run a check the change needed, say which one and why when you report back.
 
@@ -138,9 +138,10 @@ A post with no `cardImage` gets one from the `auto-card-image` post-commit hook 
 README.md and this file are kept in step with the repo's shape. `scripts/docs-sync.mjs` decides what is out of date, `/sync-docs` (`.claude/commands/sync-docs.md`) writes the prose, and the `auto-sync-docs` hook and `.github/workflows/sync-docs.yml` run it.
 
 - **Never add or remove a row of a generated block by hand.** The blocks between `<!-- docs:<name>:start/end -->` markers (the README's scripts table, layout tree and islands table, and the command list above) are rebuilt from the code by `pnpm docs:write`. Their prose cells are kept by key, so edit those freely.
-- **Run `--accept` only after you have checked the docs yourself,** and commit the snapshot (`docs/docs-sync.snapshot.json`) with the doc edits it vouches for. The pre-push hook fails only on a stale block or a missing marker.
+- **Run `--accept` only after you have checked the docs yourself,** and commit the snapshot (`docs/docs-sync.snapshot.json`) with the doc edits it vouches for. Drift alone never fails a check.
 - **It sees shape, not behaviour.** A change to what a component does, with nothing added, removed or renamed, goes unnoticed. If it changes a rule stated here, edit the rule in the same PR.
 - **It only scans tracked files,** so stage a new file before `pnpm docs:status`.
+- **`scripts/docs.test.js` checks the docs themselves,** in `pnpm test`: the generated blocks are current, every name either doc puts in backticks is still in the code (a deliberate exception goes in `NOT_IN_REPO` with its reason), and CLAUDE.md stays under `CLAUDE_MD_BUDGET` and repeats no README sentence. Over budget, cut what the code or the README already says before raising it.
 - **Never rewrite an ADR; supersede it.** ADRs are records of decisions as made. A change that reverses one gets a new ADR saying what changed and why, and the old one gets only a "Partly superseded by" line in its header, pointing at the new one. Writing that ADR is a decision for a person, so if a change contradicts one, say so rather than writing it unasked.
 
 ## Stale-Code Check

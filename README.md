@@ -56,7 +56,7 @@ pnpm install   # lefthook git 훅도 함께 설치돼요
 | `pnpm dev`   | 개발 서버 (`astro dev`)                        |
 | `pnpm build` | 타입 검사(`astro check`) 후 `dist/`로 빌드     |
 | `pnpm lint`  | ESLint (저장소 자체 규칙 `eslint-rules/` 포함) |
-| `pnpm test`  | Vitest: 단위·린트 규칙·스크립트 테스트         |
+| `pnpm test`  | Vitest: 단위·린트 규칙·스크립트·문서 테스트    |
 
 전체 명령 목록과 프로젝트 구조는 아래 [English](#english) 절의 Scripts, Project layout에 있어요.
 
@@ -188,6 +188,9 @@ Astro는 페이지마다 HTML 파일을 하나씩 미리 렌더링하고(`dist/c
 
 `pnpm test`는 글 파서(블록 나누기, 코드 블록, 안전한 인라인 서식), 콘텐츠 서비스, i18n, 기기 내
 요약기, 린트 규칙, 스크립트를 다뤄요. 글 문법을 늘릴 때는 파서 테스트 케이스를 추가하세요.
+`scripts/docs.test.js`는 이 README와 `CLAUDE.md`를 검사해요. 생성 블록이 최신인지, 백틱으로 적은
+경로·스크립트·함수 이름이 아직 코드에 있는지, `CLAUDE.md`가 크기 한도 안에 있고 README 문장을
+되풀이하지 않는지 봐요.
 
 git 훅(lefthook)은 커밋할 때 `eslint --fix`, Prettier, 낡은 코드 검사(`scripts/stale-check.mjs`:
 Claude Code가 스테이징된 변경에서 틀려진 주석과 안 쓰는 코드를 찾아요)를 돌리고, 그다음 카드 이미지,
@@ -199,8 +202,10 @@ Claude Code가 스테이징된 변경에서 틀려진 주석과 안 쓰는 코�
 
 ## 🤖 자동화
 
-GitHub Actions 네 개가 연결돼 있어요:
+GitHub Actions 다섯 개가 연결돼 있어요:
 
+- [`ci.yml`](.github/workflows/ci.yml)은 모든 PR과 `main` 푸시에서 `pnpm lint`와 `pnpm test`를
+  돌려요. 푸시 전 훅은 `--no-verify`로 건너뛸 수 있지만, 이건 못 건너뛰어요.
 - [`claude-code-review.yml`](.github/workflows/claude-code-review.yml)은 봇이 연 것을 뺀 모든 PR을
   리뷰해요(Renovate PR은 건너뛰어요).
 - [`claude.yml`](.github/workflows/claude.yml)은 이슈, PR, 리뷰 댓글의 `@claude` 멘션에 답해요.
@@ -263,7 +268,7 @@ pnpm install   # also installs the lefthook git hooks
 | `pnpm lint`               | ESLint, including the repo's own convention rules (`eslint-rules/`)       |
 | `pnpm format`             | Prettier over the repo, rewriting files                                   |
 | `pnpm format:check`       | Check formatting without writing (what CI would see)                      |
-| `pnpm test`               | Vitest: unit tests, lint-rule tests and script tests                      |
+| `pnpm test`               | Vitest: unit, lint-rule, script and docs tests                            |
 | `pnpm translation:status` | List the articles that have no English version yet                        |
 | `pnpm translate`          | Write the missing English versions (opens Claude Code)                    |
 | `pnpm card:status`        | List the articles that have no card thumbnail yet                         |
@@ -494,6 +499,10 @@ the static files for the Worker.
 inline formatter), the content service, i18n, the on-device summarizer, the
 lint rules, and the scripts. Add parser cases when
 extending the supported article syntax.
+`scripts/docs.test.js` checks this README and `CLAUDE.md`: the generated blocks
+are current, every path, script and function name they put in backticks is
+still in the code, and `CLAUDE.md` stays under its size budget and repeats no
+README sentence.
 
 Git hooks (lefthook) run `eslint --fix`, Prettier and the stale-code check
 (`scripts/stale-check.mjs`: Claude Code reviews the staged change for comments
@@ -508,8 +517,11 @@ generated from the lockfile by `pnpm sbom:write`. Re-run it in any PR that chang
 
 ## 🤖 Automation
 
-Four GitHub Actions are wired up:
+Five GitHub Actions are wired up:
 
+- [`ci.yml`](.github/workflows/ci.yml) runs `pnpm lint` and `pnpm test` on
+  every PR and every push to `main`. The pre-push hook can be skipped with
+  `--no-verify`; this cannot.
 - [`claude-code-review.yml`](.github/workflows/claude-code-review.yml) reviews
   every pull request not opened by a bot (Renovate's are skipped).
 - [`claude.yml`](.github/workflows/claude.yml) responds to `@claude` mentions in

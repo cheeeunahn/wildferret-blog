@@ -1,0 +1,50 @@
+name: CI
+
+# Lint and test every pull request and every push to main. Locally, eslint runs
+# in the pre-commit hook (on staged files only) and `pnpm test` in the pre-push
+# hook, but `--no-verify` skips both, so this is where they cannot be skipped.
+# `pnpm test` includes scripts/docs.test.js, so a PR that leaves README.md or
+# CLAUDE.md naming something the code no longer has fails here.
+#
+# It does not build the site (the pre-push hook and Cloudflare's deploy do).
+# Add a `pnpm build` step if a PR should also prove that it builds.
+#
+# A PR that a workflow opens with GITHUB_TOKEN (translate-articles, sync-docs)
+# does not trigger this, as GitHub never starts workflows from that token's
+# events. Those PRs only touch articles and docs; the next push to main checks
+# them.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  # A newer push to the same PR or branch supersedes an in-flight run.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.4
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
