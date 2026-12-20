@@ -62,8 +62,10 @@ export default function HeroSoundButton({ labelOn, labelOff }: Props) {
       data-label-on={labelOn}
       data-label-off={labelOff}
       // z-3 puts it over the hero's step labels (z-2), so clicking it never
-      // advances the greeting.
-      className="hero-sound group absolute right-3 bottom-3 z-3 aria-pressed:text-(color:--color-text-yellow) aria-pressed:border-(color:--color-border-yellow)"
+      // advances the greeting. The secondary variant's fill is nearly
+      // transparent, which lost the icon against the dark jacket in the art,
+      // so the chip gets the solid page colour.
+      className="hero-sound group absolute right-3 bottom-3 z-3 bg-paper border-ink-300 aria-pressed:text-(color:--color-text-yellow) aria-pressed:border-(color:--color-border-yellow)"
       icon={
         <>
           <Icon icon={SoundOff} className="group-aria-pressed:hidden" />
