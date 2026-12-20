@@ -65,7 +65,7 @@ When I showed the drawings to the members, everyone laughed and liked them.
 
 The webtoon also started from documents. The plan, the characters, the shared prompt, the tools and the episodes all sit in one \`daily-toon/\` folder in the repo.
 
-- **\`concept.md\`**: the webtoon's plan. The one-line concept is "every Tuesday at 9pm, five people meet to make useful and useless things with AI". The first format was four panels on one 4:5 Instagram image, black-and-white marker line art, posted the day after the Tuesday meeting. The episodes I actually posted became 10-image 1080×1080 carousels. It also sets devices that repeat every episode: a clock at 21:00 in the corner of the first panel, a "commit of the day" line written like the repo's commit messages, and a speech habit for each character.
+- **\`concept.md\`**: the webtoon's plan. The one-line concept is "every Tuesday at 9pm, five people meet to make useful and useless things with AI". The first format was four panels on one 4:5 Instagram image, black-and-white marker line art, posted the day after the Tuesday meeting. The episodes I actually posted became 1080×1080 carousels of eight and ten images. It also sets devices that repeat every episode: a clock at 21:00 in the corner of the first panel, a "commit of the day" line written like the repo's commit messages, and a speech habit for each character.
 - **Where the characters come from**: I shaped them from three sources: the repo's commit history, posts on the blog and in the archive, and the study's group chat (7/29–10/11, 1,798 messages). Personal or sensitive topics were left out.
 - **\`characters/\`**: one lineup, six character sheets, and for each character an angle sheet with front, side, back and from above and below. These sheets are attached as references when a panel is drawn.
 - **\`shared/prompt.md\`**: the shared prompt added to every panel. It sets the style (thick marker line, chibi proportions with the head about a third of the height, human hands, no background), how each character looks, and anatomy rules such as where necks and arms attach and how many fingers. It says not to put any text in the image. After drawing, Codex puts the result beside the references and checks five things itself (hair and outfit, anatomy, hands, line weight, and any background or text nobody asked for). If any check fails, it draws again, up to three tries.
@@ -83,8 +83,8 @@ An episode is made like this:
 
 We posted character introductions, episodes 1 and 2, and a special episode about the group's winter exhibition on Instagram at [@seoulaiclub](https://www.instagram.com/seoulaiclub/).
 
-![The first cut of episode 1](/assets/images/seoul-ai-club-toon-ep01.webp "Episode 1, «The Clattering Button Workshop» (우당탕 버튼 공방)")
-![The first cut of episode 2](/assets/images/seoul-ai-club-toon-ep02.webp "Episode 2, «The First Baton» (첫 번째 바통)")
+![The first cut of episode 1](/assets/images/seoul-ai-club-toon-ep00.webp "Episode 1, «Tuesday, 9pm» (화요일 밤 9시)")
+![The first cut of episode 2](/assets/images/seoul-ai-club-toon-ep01.webp "Episode 2, «The Clattering Button Workshop» (우당탕 버튼 공방)")
 
 ![The first cut of the special episode](/assets/images/seoul-ai-club-toon-sp01.webp "The special episode, «Come Visit Café Oiyo» (카페 오이오에 놀러 오세요), introducing the group's winter exhibition. There is also a coloured version.")
 `
