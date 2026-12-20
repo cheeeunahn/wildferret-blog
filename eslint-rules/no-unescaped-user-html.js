@@ -4,7 +4,7 @@
  * children. That escaping is the only thing between such text and live markup.
  *
  * dangerouslySetInnerHTML opts out of exactly that. The article pipeline does
- * emit raw HTML on purpose (formatInline + set:html in ArticleView.astro), which
+ * emit raw HTML on purpose (formatInline + set:html in ArticleBody.astro), which
  * is safe only because its input is the site owner's own content, so reusing
  * that parser to format untrusted text would be an injection hole. This rule
  * makes the mistake unavailable in components rather than a note in a doc.
@@ -38,7 +38,7 @@ export default {
       // The second half of the trap: importing the article parser into a
       // component that renders untrusted text. Scoped to components — the parser's
       // own module and tests import formatInline legitimately, and so does
-      // ArticleView.astro (not linted by this rule), which is what it exists for.
+      // ArticleBody.astro (not linted by this rule), which is what it exists for.
       ImportDeclaration(node) {
         if (!context.filename.includes('/components/')) return
         if (!String(node.source.value).endsWith('content/parser')) return

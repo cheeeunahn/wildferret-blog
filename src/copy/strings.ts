@@ -14,7 +14,8 @@ export interface Strings {
   footerTagline: string
   /** The home page's meta description. */
   siteDescription: string
-  nav: { posts: string; about: string }
+  /** `menu` names the phone menu that holds the page tabs. */
+  nav: { posts: string; projects: string; about: string; menu: string }
   /** Accessible name for the language switcher group. */
   langSwitchLabel: string
   langNames: Record<Lang, string>
@@ -52,6 +53,16 @@ export interface Strings {
   article: {
     back: string
   }
+  projects: {
+    /** The foot of a project card, which opens its detail page. */
+    more: string
+    /** The detail page's link back to the projects list. */
+    back: string
+    /** The chip on a project card and page: made alone or with others. */
+    kind: { personal: string; group: string }
+  }
+  /** A `[carousel]` in an article body: the slide strip's name and its arrow buttons. */
+  carousel: { label: string; previous: string; next: string }
   notFound: { title: string; back: string }
   /** Accessible name and tooltip of the header's theme toggle, by what it switches to. */
   theme: { toLight: string; toDark: string }
@@ -79,7 +90,7 @@ const ko: Strings = {
   siteTitle: 'wildferret의 블로그',
   footerTagline: 'Just another product IT startup person out there, in the wild!',
   siteDescription: '사람을 깊이 이해하고, 조용하지만 분명한 차이를 만드는 제품을 만듭니다.',
-  nav: { posts: '글', about: '소개' },
+  nav: { posts: '글', projects: '프로젝트', about: '소개', menu: '메뉴' },
   langSwitchLabel: '언어 선택',
   langNames: { ko: '한국어', en: 'English' },
   hero: {
@@ -108,6 +119,12 @@ const ko: Strings = {
   article: {
     back: '목록으로 돌아가기',
   },
+  projects: {
+    more: '자세히 보기',
+    back: '프로젝트 목록으로',
+    kind: { personal: '개인 프로젝트', group: '그룹 프로젝트' },
+  },
+  carousel: { label: '이미지 슬라이드', previous: '이전 이미지', next: '다음 이미지' },
   notFound: { title: '페이지를 찾을 수 없습니다', back: '목록으로 돌아가기' },
   theme: { toLight: '밝은 테마로 전환', toDark: '어두운 테마로 전환' },
   summarizer: {
@@ -127,7 +144,7 @@ const en: Strings = {
   footerTagline: 'Just another product IT startup person out there, in the wild!',
   siteDescription:
     'Understanding people deeply, and building products that make a quiet but unmistakable difference.',
-  nav: { posts: 'Posts', about: 'About' },
+  nav: { posts: 'Posts', projects: 'Projects', about: 'About', menu: 'Menu' },
   langSwitchLabel: 'Choose a language',
   langNames: { ko: '한국어', en: 'English' },
   hero: {
@@ -156,6 +173,12 @@ const en: Strings = {
   article: {
     back: 'Back to all posts',
   },
+  projects: {
+    more: 'Read more',
+    back: 'Back to all projects',
+    kind: { personal: 'Personal project', group: 'Group project' },
+  },
+  carousel: { label: 'Image slides', previous: 'Previous image', next: 'Next image' },
   notFound: { title: 'Page not found', back: 'Back to all posts' },
   theme: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
   summarizer: {

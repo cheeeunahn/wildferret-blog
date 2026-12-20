@@ -114,11 +114,12 @@ Astryx components in `.astro` files carry no `client:*`, so they render to HTML 
 - **React props, not Astro's.** Use `className` and an object `style` (`{ animationDelay }`), not `class` and a CSS string.
 - **Paragraphs.** `Text` defaults to `display="inline"`. Every `<Text as="p">` sets `display="block"`, or consecutive paragraphs run together.
 - **Turn off what needs JS:** `CodeBlock hasCopyButton={false}`, `Text maxLines hasTruncateTooltip={false}`.
-- **Inline HTML.** Author HTML from `formatInline` goes in as `<Fragment set:html>` children. `Table` takes cell renderers instead, so `ArticleView.astro` builds them in its frontmatter with `createElement('span', { dangerouslySetInnerHTML })`. That is author content only; reader text must never take this path.
+- **Inline HTML.** Author HTML from `formatInline` goes in as `<Fragment set:html>` children. `Table` takes cell renderers instead, so `ArticleBody.astro` builds them in its frontmatter with `createElement('span', { dangerouslySetInnerHTML })`. That is author content only; reader text must never take this path.
 
 Where each component is used:
 
-- `ArticleView`: Heading, Text, Blockquote, Divider (`---` as `label="· · ·"`), Table, CodeBlock, and a muted Card for the summary.
+- `ArticleBody`: the body of a post or a project page (mounted by `ArticleView` and `ProjectView`). Heading, Text, Blockquote, Divider (`---` as `label="· · ·"`), Table, CodeBlock, and a muted Card for the summary.
+- `ArticleView`: the post header and back link. Heading, Text, Divider, Link, Icon.
 - `ArticleCard`: ClickableCard, Heading (level 3), Text. Artwork at the top in a 4:3 frame, contained on a white plate (a muted plate when a post has none), then category, title, a two-line summary, and date · read time. The ClickableCard's visually hidden anchor is stretched over the card so it links with no JS (ADR 0003, decision 3).
 - `AboutView`: Heading, Text, HStack (the interest badges), Badge (one per interest), and `FerretHero` at the foot of the page. There is no avatar.
 - `HomeView`: the CategoryFilter island (search + category pills, after Astryx's Library template) and one single-column list of wide `ArticleCard`s (artwork left, text right).
@@ -133,7 +134,7 @@ Every page uses one 768px column: header, footer, home, article, about and 404 s
 
 `src/components/CategoryFilter.tsx` renders an Astryx `TextInput` (`size="lg"`, hidden label, search icon, clear button) above a `ToggleButtonGroup` ("All" plus each category in use). It is mounted `client:load` inside the sticky `.cat-bar` in `HomeView.astro`. It does not render the cards. On every change it sets `hidden` on each `[data-cat]` card that fails the category or the query, and toggles `.cat-empty` ("no matches"). The query is lower-cased, NFC-normalized and compared with the card's `data-search` (title + summary, our own content). Reader input is never written into a selector or markup. `.cat-scope [hidden]` is forced to `display: none` so the cards' display utilities cannot override it. Once the reader has filtered, the island sets `data-filtered`, which drops the cards' load-time entrance delay so returning cards do not sit blank. Clicking the selected pill again returns to "All". The pill row scrolls sideways on narrow phones instead of truncating labels. Without JS the controls render but do nothing, and every post stays visible. The island is on the `local/no-unlisted-island` allowlist.
 
-The article body's rules are utilities in `ArticleView.astro`, not a `.prose-blog` stylesheet: block spacing on each block, Korean `break-keep` set once on the `<article>` (code blocks reset it with `break-normal`), and one type rule — `leading-[1.75]` on paragraphs, list items and quotes, because Astryx's 1.5 is tight for long Korean prose. The old unlayered type and color rules were removed, because they would beat Astryx's layered styles.
+The article body's rules are utilities in `ArticleBody.astro`, not a `.prose-blog` stylesheet: block spacing on each block, Korean `break-keep` set once on the `<article>` (code blocks reset it with `break-normal`), and one type rule — `leading-[1.75]` on paragraphs, list items and quotes, because Astryx's 1.5 is tight for long Korean prose. The old unlayered type and color rules were removed, because they would beat Astryx's layered styles.
 
 ### 6. Comments island
 

@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Base from '../../layouts/Base.astro'
+import ProjectsView from '../../components/ProjectsView.astro'
+import { LANG_PARAMS, localeFromSegment } from '../../shared/i18n'
+import { t } from '../../copy/strings'
+import { projectsCopy } from '../../content/service'
+
+export const getStaticPaths = (() =>
+  LANG_PARAMS.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths
+
+const locale = localeFromSegment(Astro.params.lang!)!
+const strings = t(locale.lang)
+const copy = projectsCopy(locale.lang)
+---
+
+<Base locale={locale} title={`${copy.pageTitle} — ${strings.siteTitle}`} description={copy.intro}>
+  <ProjectsView locale={locale} />
+</Base>

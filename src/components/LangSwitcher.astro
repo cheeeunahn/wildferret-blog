@@ -40,8 +40,9 @@ const targets = LANGS.map((lang) => ({
     8px corners, the same hover tint) so the right side reads as one row.
     It names the tree you are in (KR / EN, the URL segment); the menu
     lists each language in its own name. The current one is stated, not
-    offered: aria-current, a check mark, and full-strength ink. */}
-<details class="lang-menu group relative">
+    offered: aria-current, a check mark, and full-strength ink.
+    data-header-menu opts it into the light-dismiss script in Base.astro. */}
+<details class="group relative" data-header-menu>
   <summary class="flex items-center gap-0.5 sm:gap-1 h-9 px-2 sm:px-3 rounded-(--radius-element) cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-ink-700 hover:bg-ink-50 hover:text-ink-900 group-open:bg-ink-50 group-open:text-ink-900 focus-visible:outline-2 focus-visible:outline-accent transition-colors">
     <Text weight="medium" color="inherit">
       <span aria-hidden="true">{LANG_SEGMENTS[locale.lang].toUpperCase()}</span>
@@ -77,26 +78,3 @@ const targets = LANGS.map((lang) => ({
     ))}
   </ul>
 </details>
-
-{/* <details> has no light-dismiss of its own. This closes it on a click
-    outside or on Escape (returning focus to the trigger). Inline and
-    dependency-free, like the other header-adjacent scripts; without it the
-    menu still works, it just stays open until toggled. */}
-<script is:inline>
-  ;(() => {
-    const menus = document.querySelectorAll('details.lang-menu')
-    document.addEventListener('click', (e) => {
-      menus.forEach((m) => {
-        if (m.open && !m.contains(e.target)) m.open = false
-      })
-    })
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return
-      menus.forEach((m) => {
-        if (!m.open) return
-        m.open = false
-        m.querySelector('summary')?.focus()
-      })
-    })
-  })()
-</script>

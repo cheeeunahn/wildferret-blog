@@ -2,6 +2,7 @@
 import '../styles/global.css'
 import ThemeToggle from '../components/ThemeToggle'
 import LangSwitcher from '../components/LangSwitcher.astro'
+import NavMenu from '../components/NavMenu.astro'
 import {
   HTML_LANGS,
   LANGS,
@@ -33,6 +34,17 @@ const pathname = Astro.url.pathname
 // The same page's identity across the three trees: '/about', not '/en/about'.
 const appPath = toLangFreePath(pathname)
 const year = new Date().getFullYear()
+
+// The header's pages. Inline tabs from sm up, the NavMenu below it.
+const navItems = [
+  { path: '/', label: strings.nav.posts },
+  { path: '/projects', label: strings.nav.projects },
+  { path: '/about', label: strings.nav.about },
+].map(({ path, label }) => ({
+  href: localeHref(locale, path),
+  label,
+  current: isActiveInLocale(pathname, path),
+}))
 
 // Korean is served at both '/' and '/kr/'; point both at the unprefixed URL so
 // they are not indexed as two competing pages.
@@ -103,12 +115,12 @@ const canonical = canonicalPath(locale.lang, appPath)
           {/* Every internal link goes through localeHref, so a reader who
               arrived under /en stays under /en for the rest of the visit. */}
           <Link href={localeHref(locale, '/')} color="primary" className="shrink-0">
-            {/* On phones (below sm) the English nav ("Posts", "About") leaves
-                no room for the full name at Astryx's large size — it pushed the
-                theme toggle past the screen edge — so phones get "wildferret" at
-                body size instead, in every language so the logo does not change
-                with the switcher. Text sizes cannot change per breakpoint, hence
-                two Texts; only one is ever displayed, so it is read once. */}
+            {/* On phones (below sm) the full name at Astryx's large size
+                crowds the menu, language and theme buttons, so phones get
+                "wildferret" at body size instead, in every language so the
+                logo does not change with the switcher. Text sizes cannot change
+                per breakpoint, hence two Texts; only one is ever displayed, so
+                it is read once. */}
             <Text type="large" weight="semibold" className="whitespace-nowrap max-sm:hidden">
               wildferret's blog
             </Text>
@@ -117,28 +129,23 @@ const canonical = canonicalPath(locale.lang, appPath)
             </Text>
           </Link>
           {/* Every item on the right is the same 36px, 8px-radius box with its
-              own side padding (TopNavItem, the language trigger, the theme
-              toggle), so the gap between boxes stays small: the padding
+              own side padding (TopNavItem, the menu and language triggers, the
+              theme toggle), so the gap between boxes stays small: the padding
               already spaces the labels.
-              whitespace-nowrap: on a 320px phone the row is tight, and without
-              it "소개" breaks onto two lines instead of the gaps giving way.
-              Below sm the gaps go to zero (and the logo shortens, see above),
-              and under 360px the nav items' padding and the gap after the logo
-              shrink too: on a 320px screen the English row ("Posts", "About")
-              is otherwise 24px too wide and pushes the theme toggle off. */}
+              The page tabs show inline from sm up. Below it, three tabs plus
+              the language menu and theme toggle ran past a phone's edge (in
+              English by ~90px at 320px), so phones get the NavMenu instead.
+              whitespace-nowrap keeps "프로젝트" on one line when the row is tight. */}
           <div class="flex items-center sm:gap-1 whitespace-nowrap">
-            <TopNavItem
-              href={localeHref(locale, '/')}
-              label={strings.nav.posts}
-              isSelected={isActiveInLocale(pathname, '/')}
-              className="max-[359px]:px-1.5!"
-            />
-            <TopNavItem
-              href={localeHref(locale, '/about')}
-              label={strings.nav.about}
-              isSelected={isActiveInLocale(pathname, '/about')}
-              className="max-[359px]:px-1.5!"
-            />
+            {navItems.map(({ href, label, current }) => (
+              <TopNavItem
+                href={href}
+                label={label}
+                isSelected={current}
+                className="max-sm:hidden!"
+              />
+            ))}
+            <NavMenu items={navItems} label={strings.nav.menu} />
             <LangSwitcher locale={locale} appPath={appPath} availableLangs={availableLangs} />
             <!-- client:only — ThemeToggle reads document.documentElement in a
                  useState initializer, which has no server equivalent. The fixed
@@ -156,6 +163,30 @@ const canonical = canonicalPath(locale.lang, appPath)
           </div>
         </nav>
       </header>
+      {/* <details> has no light-dismiss of its own. This closes the header's
+          menus (data-header-menu: the phone nav and the language menu) on a
+          click outside or on Escape, returning focus to the trigger. Opening
+          one closes the other, as that click is outside it. Inline and
+          dependency-free; without it the menus still work, they just stay open
+          until toggled. */}
+      <script is:inline>
+        ;(() => {
+          const menus = document.querySelectorAll('details[data-header-menu]')
+          document.addEventListener('click', (e) => {
+            menus.forEach((m) => {
+              if (m.open && !m.contains(e.target)) m.open = false
+            })
+          })
+          document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return
+            menus.forEach((m) => {
+              if (!m.open) return
+              m.open = false
+              m.querySelector('summary')?.focus()
+            })
+          })
+        })()
+      </script>
 
       <main class="flex-1">
         <slot />

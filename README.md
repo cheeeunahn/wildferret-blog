@@ -140,6 +140,7 @@ Astryx 컴포넌트와 Astryx 시맨틱 토큰만 써요. 날 hex 값이나 Tail
 | 문법                                    | 렌더링 결과                                                                   |
 | --------------------------------------- | ----------------------------------------------------------------------------- |
 | `## 제목` / `### 제목`                  | 절 제목                                                                       |
+| `## 라벨 \| 제목 \| 설명`               | 파트 제목: 작은 강조 라벨, 큰 제목, 선택인 설명 한 줄                         |
 | `> text`                                | 인용                                                                          |
 | `- item`                                | 순서 없는 목록 (한 블록 안의 연속된 줄)                                       |
 | `1. item`                               | 순서 있는 목록                                                                |
@@ -147,11 +148,13 @@ Astryx 컴포넌트와 Astryx 시맨틱 토큰만 써요. 날 hex 값이나 Tail
 | `---`                                   | 가로 구분선                                                                   |
 | `~~~lang … ~~~`                         | 코드 블록 — 템플릿 리터럴 안에서 이스케이프하지 않도록 백틱 대신 `~~~`를 써요 |
 | `![alt](path "caption")`                | 이미지, 한 블록에 단독으로. 캡션은 선택                                       |
+| `[carousel]` + 이미지 줄                | 옆으로 넘기는 슬라이드, 이미지 하나에 한 장. ‹ › 버튼과 장 수 표시            |
 | `**bold**`, `` `code` ``, `[text](url)` | 인라인 서식                                                                   |
 | 본문 맨 앞의 `## 요약` + `- ` 목록      | 요약 카드 (제목은 TL;DR이나 Summary여도 돼요). 바로 뒤의 `---`는 빠져요       |
 
 빈 줄 없이 이어진 이미지 줄이 두 개 이상이면 한 줄에 나란히 놓이고(휴대폰에서는 위아래로 쌓여요),
-각자 캡션을 가져요. 파싱과 안전한 인라인 서식은 `src/content/parser.ts`에 있어요.
+각자 캡션을 가져요. 한 줄 안의 이미지는 높이가 같고, 너비는 빌드가 파일에서 읽은 비율로 정해져요
+(`src/content/imageSize.ts`). 파싱과 안전한 인라인 서식은 `src/content/parser.ts`에 있어요.
 
 ### 이미지와 링크
 
@@ -292,54 +295,65 @@ pnpm install   # also installs the lefthook git hooks
 ```
 public/
 ├── assets/
-│   ├── audio/                # The about hero's ambient sound
-│   └── images/               # Article covers and other site imagery
-├── _headers                  # Security headers, incl. the CSP
-└── favicon.svg               # Site icon (must stay at root)
+│   ├── audio/                 # The about hero's ambient sound
+│   └── images/                # Article covers and other site imagery
+├── _headers                   # Security headers, incl. the CSP
+└── favicon.svg                # Site icon (must stay at root)
 src/
-├── client/summarizer.ts      # Chrome built-in AI calls
+├── client/summarizer.ts       # Chrome built-in AI calls
 ├── components/
-│   ├── AboutView.astro       # About page markup, mounted by /about and /[lang]/about
-│   ├── AiSummary.tsx         # Island: on-device "Summarize with AI"
-│   ├── ArticleCard.astro     # A post row on the home list
-│   ├── ArticleMarkdown.tsx   # Article lists through Astryx Markdown — static, not an island
-│   ├── ArticleView.astro     # Article page markup (header, body, AI summary)
-│   ├── CategoryFilter.tsx    # Island: home search + category pills
-│   ├── FerretHero.astro      # The about page's interactive ferret illustration
-│   ├── HeroSoundButton.tsx   # The hero's sound IconButton — static, not an island
-│   ├── HomeView.astro        # Home page markup, mounted by / and /[lang]/
-│   ├── LangSwitcher.astro    # Header language menu (plain links, no JS)
-│   └── ThemeToggle.tsx       # Island: light/dark switch
-├── content/                  # Logic, run at build time
-│   ├── parser.ts             # Article-content parser, safe inline formatter
-│   └── service.ts            # articlesIn / langsForSlug / localizeArticle / aboutCopy
-├── copy/strings.ts           # All UI text, per language
-├── data/                     # Pure data, no logic
-│   ├── article-content/      # One file per article body; English in en/ (+ its own README)
-│   ├── about.ts              # About-page copy, per language
-│   ├── articleTypes.ts       # `Article` types and the category list
-│   └── articles.ts           # Article[] (newest first)
-├── directives/summarizer.ts  # client:summarizer, hydrates AiSummary only where Chrome's AI exists
-├── layouts/Base.astro        # <head>, header, footer, <slot /> — the shared shell
-├── pages/                    # File-based routes; each page is a thin wrapper
-│   ├── [lang]/               # The same pages under /kr/… and /en/…
-│   ├── article/[slug].astro  # /article/:slug
-│   ├── 404.astro             # One page for every miss, in both languages
-│   ├── about.astro           # /about
-│   └── index.astro           # /                (Korean, canonical)
-├── shared/                   # Pure helpers, importable from any layer
-│   ├── assetUrl.ts           # Deployment-safe asset URL resolver
-│   ├── i18n.ts               # Locales and language-aware hrefs
-│   └── siteUrl.ts            # href / toAppPath — base-aware routes
+│   ├── AboutView.astro        # About page markup, mounted by /about and /[lang]/about
+│   ├── AiSummary.tsx          # Island: on-device "Summarize with AI"
+│   ├── ArticleBody.astro      # A body in the article format, rendered — shared by posts and project pages
+│   ├── ArticleCard.astro      # A post row on the home list
+│   ├── ArticleMarkdown.tsx    # Article lists through Astryx Markdown — static, not an island
+│   ├── ArticleView.astro      # Article page markup (header, body, AI summary)
+│   ├── CarouselButton.tsx     # A carousel's arrow IconButton — static, not an island
+│   ├── CategoryFilter.tsx     # Island: home search + category pills
+│   ├── FerretHero.astro       # The about page's interactive ferret illustration
+│   ├── HeroSoundButton.tsx    # The hero's sound IconButton — static, not an island
+│   ├── HomeView.astro         # Home page markup, mounted by / and /[lang]/
+│   ├── LangSwitcher.astro     # Header language menu (plain links, no JS)
+│   ├── NavMenu.astro          # Phone-only header menu of the page tabs (plain links, no JS)
+│   ├── ProjectView.astro      # Project detail page markup, mounted by /projects/:slug
+│   ├── ProjectsView.astro     # Projects page markup, mounted by /projects and /[lang]/projects
+│   └── ThemeToggle.tsx        # Island: light/dark switch
+├── content/                   # Logic, run at build time
+│   ├── imageAspect.ts         # An image's width ÷ height, from virtual:image-aspects
+│   ├── imageSize.ts           # Reads image sizes from file headers, for the build
+│   ├── parser.ts              # Article-content parser, safe inline formatter
+│   └── service.ts             # articlesIn / langsForSlug / localizeArticle / aboutCopy / projectsCopy
+├── copy/strings.ts            # All UI text, per language
+├── data/                      # Pure data, no logic
+│   ├── article-content/       # One file per article body; English in en/ (+ its own README)
+│   ├── project-content/       # One body per project page; English in en/
+│   ├── about.ts               # About-page copy, per language
+│   ├── articleTypes.ts        # `Article` types and the category list
+│   ├── articles.ts            # Article[] (newest first)
+│   └── projects.ts            # Projects-page copy (side projects), per language
+├── directives/summarizer.ts   # client:summarizer, hydrates AiSummary only where Chrome's AI exists
+├── layouts/Base.astro         # <head>, header, footer, <slot /> — the shared shell
+├── pages/                     # File-based routes; each page is a thin wrapper
+│   ├── [lang]/                # The same pages under /kr/… and /en/…
+│   ├── article/[slug].astro   # /article/:slug
+│   ├── projects/[slug].astro  # /projects/:slug
+│   ├── 404.astro              # One page for every miss, in both languages
+│   ├── about.astro            # /about
+│   ├── index.astro            # /                (Korean, canonical)
+│   └── projects.astro         # /projects
+├── shared/                    # Pure helpers, importable from any layer
+│   ├── assetUrl.ts            # Deployment-safe asset URL resolver
+│   ├── i18n.ts                # Locales and language-aware hrefs
+│   └── siteUrl.ts             # href / toAppPath — base-aware routes
 └── styles/
-    ├── astryx/               # The Astryx theme (source + built CSS)
-    └── global.css            # Layered imports, webfonts, token aliases
+    ├── astryx/                # The Astryx theme (source + built CSS)
+    └── global.css             # Layered imports, webfonts, token aliases
 docs/
-├── adr/                      # Architecture decision records
-├── sbom/                     # Generated SBOM — do not edit by hand
-└── trd/                      # Technical requirements (Astryx migration)
-eslint-rules/                 # Repo-local lint rules (layers, islands, links, XSS, Astryx colors and type)
-scripts/                      # Translation, card images, docs sync (status + hooks), stale-code check, SBOM
+├── adr/                       # Architecture decision records
+├── sbom/                      # Generated SBOM — do not edit by hand
+└── trd/                       # Technical requirements (Astryx migration)
+eslint-rules/                  # Repo-local lint rules (layers, islands, links, XSS, Astryx colors and type)
+scripts/                       # Translation, card images, docs sync (status + hooks), stale-code check, SBOM
 ```
 
 <!-- docs:layout:end -->
@@ -443,6 +457,7 @@ Blocks are separated by blank lines. Supported syntax:
 | Syntax                                  | Renders as                                                                               |
 | --------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `## Heading` / `### Heading`            | Section headings                                                                         |
+| `## label \| title \| note`             | Part title: a small accent label, a large title, an optional note line                   |
 | `> text`                                | Blockquote                                                                               |
 | `- item`                                | Unordered list (consecutive lines in one block)                                          |
 | `1. item`                               | Ordered list                                                                             |
@@ -450,12 +465,15 @@ Blocks are separated by blank lines. Supported syntax:
 | `---`                                   | Horizontal divider                                                                       |
 | `~~~lang … ~~~`                         | Fenced code block — use `~~~`, not backticks, to avoid escaping inside template literals |
 | `![alt](path "caption")`                | Image, in a block of its own; the caption is optional                                    |
+| `[carousel]` + image lines              | Slides that scroll sideways, one image each, with ‹ › buttons and a count                |
 | `**bold**`, `` `code` ``, `[text](url)` | Inline formatting                                                                        |
 | `## 요약` + `- ` list, opening the body | Summary card (the heading may also be TL;DR or Summary); a `---` after it is dropped     |
 
 Two or more image lines with no blank line between them sit side by side as one
-row (stacked on a phone), each with its own caption. Parsing and safe
-inline formatting live in `src/content/parser.ts`.
+row (stacked on a phone), each with its own caption. In the row every image is
+as tall as the others, its width set by its shape, which the build reads from
+the file (`src/content/imageSize.ts`). Parsing and safe inline formatting live
+in `src/content/parser.ts`.
 
 ### Images and links
 

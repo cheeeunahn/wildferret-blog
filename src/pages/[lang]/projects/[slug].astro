@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Base from '../../../layouts/Base.astro'
+import ProjectView from '../../../components/ProjectView.astro'
+import { projectsCopy } from '../../../content/service'
+import { LANG_PARAMS, localeFromSegment } from '../../../shared/i18n'
+import { t } from '../../../copy/strings'
+
+// Every project is written in every language (projects.ts is keyed by Lang),
+// so unlike posts each one gets a route in each tree.
+export const getStaticPaths = (async () => {
+  const perLang = await Promise.all(
+    LANG_PARAMS.map(async (lang) => {
+      const locale = localeFromSegment(lang)!
+      return Promise.all(
+        projectsCopy(locale.lang).projects.map(async (project) => ({
+          params: { lang, slug: project.slug },
+          props: { project, content: await project.loadContent() },
+        })),
+      )
+    }),
+  )
+  return perLang.flat()
+}) satisfies GetStaticPaths
+
+const { project, content } = Astro.props
+const locale = localeFromSegment(Astro.params.lang!)!
+const strings = t(locale.lang)
+---
+
+<Base
+  locale={locale}
+  title={`${project.name} — ${strings.siteTitle}`}
+  description={project.tagline}
+>
+  <ProjectView locale={locale} project={project} content={content} />
+</Base>

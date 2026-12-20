@@ -63,16 +63,23 @@ export function splitContentIntoBlocks(content: string): string[] {
  * Astryx's Markdown (ArticleMarkdown.tsx). Heading and code text is plain and
  * rendered escaped. A heading's `id` is its fragment, so `[text](#id)` in the
  * body or the summary jumps to it.
+ *
+ * A `part` is a level-2 heading that opens one of a page's main parts, written
+ * `## label | title` or `## label | title | note` (a page about two projects
+ * gives each its own). The title is plain text like a heading's; the note is
+ * inline markup. Its `id` comes from the title.
  */
 export type ArticleBlock =
   | { type: 'divider' }
   | { type: 'code'; lang: string; code: string }
   | { type: 'heading'; level: 2 | 3; text: string; id: string }
+  | { type: 'part'; label: string; title: string; note?: string; id: string }
   | { type: 'quote'; text: string }
   | { type: 'list'; ordered: boolean; items: string[] }
   | { type: 'table'; header: string[]; rows: string[][] }
   | { type: 'image'; image: ArticleImage }
   | { type: 'gallery'; images: ArticleImage[] }
+  | { type: 'carousel'; images: ArticleImage[] }
   | { type: 'paragraph'; text: string }
 
 interface ArticleSummary {
@@ -118,7 +125,7 @@ export function parseArticleBody(content: string): ArticleBody {
   // A repeated heading gets -1, -2… so every fragment still lands on one place.
   const seen = new Map<string, number>()
   const blocks = rest.map(classifyBlock).map((block) => {
-    if (block.type !== 'heading') return block
+    if (block.type !== 'heading' && block.type !== 'part') return block
     const n = seen.get(block.id) ?? 0
     seen.set(block.id, n + 1)
     return n ? { ...block, id: `${block.id}-${n}` } : block
@@ -166,6 +173,11 @@ export function classifyBlock(block: string): ArticleBlock {
   }
   if (block.startsWith('## ')) {
     const text = block.replace('## ', '')
+    const [label, title, note] = text.split(' | ').map((s) => s.trim())
+    if (title) {
+      const part = { type: 'part' as const, label, title, id: headingId(title) }
+      return note ? { ...part, note } : part
+    }
     return { type: 'heading', level: 2, text, id: headingId(text) }
   }
 
@@ -193,6 +205,12 @@ export function classifyBlock(block: string): ArticleBlock {
         .filter((c) => c.trim() !== '')
         .map((c) => c.trim())
     return { type: 'table', header: cells(dataRows[0]), rows: dataRows.slice(1).map(cells) }
+  }
+
+  // A `[carousel]` line over image lines: one slide per image, scrolled sideways.
+  if (lines[0] === '[carousel]' && lines.length > 1) {
+    const images = lines.slice(1).map(parseImageLine)
+    if (images.every((image) => image !== null)) return { type: 'carousel', images }
   }
 
   // Image lines written together, with no blank line between them, sit side by

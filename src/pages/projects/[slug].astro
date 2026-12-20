@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro'
+import Base from '../../layouts/Base.astro'
+import ProjectView from '../../components/ProjectView.astro'
+import { projectsCopy } from '../../content/service'
+import { ROOT_LOCALE } from '../../shared/i18n'
+import { t } from '../../copy/strings'
+
+export const getStaticPaths = (async () =>
+  Promise.all(
+    projectsCopy(ROOT_LOCALE.lang).projects.map(async (project) => ({
+      params: { slug: project.slug },
+      props: { project, content: await project.loadContent() },
+    })),
+  )) satisfies GetStaticPaths
+
+const { project, content } = Astro.props
+const locale = ROOT_LOCALE
+const strings = t(locale.lang)
+---
+
+<Base
+  locale={locale}
+  title={`${project.name} — ${strings.siteTitle}`}
+  description={project.tagline}
+>
+  <ProjectView locale={locale} project={project} content={content} />
+</Base>

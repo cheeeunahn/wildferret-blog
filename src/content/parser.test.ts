@@ -66,6 +66,29 @@ describe('classifyBlock', () => {
       text: '제목',
       id: '제목',
     })
+    expect(classifyBlock('## 비주얼 노벨 | 202호의 사모예드')).toEqual({
+      type: 'part',
+      label: '비주얼 노벨',
+      title: '202호의 사모예드',
+      id: '202호의-사모예드',
+    })
+    expect(
+      classifyBlock('## 인스타툰 | 화요일 밤 9시 | [@seoulaiclub](https://example.com)'),
+    ).toEqual({
+      type: 'part',
+      label: '인스타툰',
+      title: '화요일 밤 9시',
+      note: '[@seoulaiclub](https://example.com)',
+      id: '화요일-밤-9시',
+    })
+    expect(classifyBlock('[carousel]\n![a](/a.webp "첫 장면")\n![b](/b.webp)')).toEqual({
+      type: 'carousel',
+      images: [
+        { alt: 'a', src: '/a.webp', caption: '첫 장면' },
+        { alt: 'b', src: '/b.webp' },
+      ],
+    })
+    expect(classifyBlock('[carousel]\nnot an image').type).toBe('paragraph')
     expect(classifyBlock('### 소제목')).toEqual({
       type: 'heading',
       level: 3,
@@ -159,7 +182,7 @@ describe('in-article # links', () => {
     const content = await load()
     const ids = new Set(
       parseArticleBody(content)
-        .blocks.filter((b) => b.type === 'heading')
+        .blocks.filter((b) => b.type === 'heading' || b.type === 'part')
         .map((b) => b.id),
     )
     const fragments = [...content.matchAll(/\]\(#([^)\s]+)\)/g)].map((m) => m[1])
