@@ -124,7 +124,7 @@ Petrov's experiment, mentioned earlier, also shows why specificity matters. When
 
 Applying the above to this blog would mean first removing from its \`CLAUDE.md\` the descriptions that can be learned by reading the code, and trying to move the rules that can be checked into checks. To pick out the lines the model already knows, it would also be possible to borrow [Dokimi](https://github.com/intel/dokimi), the tool used in the talk. It covers not only skills but also a repository's \`AGENTS.md\`. It would then be possible to see whether the agent's results change with the trimmed \`CLAUDE.md\`. It would be worth trying when time allows.
 
-The first of these steps has already been done. The descriptions that can be learned from the code or the README (the stack, the routes, what each script does, how to write a post) were removed, and the rules a linter can catch were moved into lint rules. That took \`CLAUDE.md\` from 40 KB to 21 KB. The trimmed file looks roughly like this.
+The first of these steps has already been done. The descriptions that can be learned from the code or the README (the stack, the routes, what each script does, how to write a post) were removed. The rules a linter already caught kept only a one-line pointer to the rule, and the color rule, which had no check yet, was moved into a new lint rule. That took \`CLAUDE.md\` from 40 KB to 21 KB. Rules for new features have been added since, and it is now 27 KB. The trimmed file looks roughly like this.
 
 ~~~md
 # CLAUDE.md
