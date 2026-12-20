@@ -1,0 +1,59 @@
+---
+import { Icon } from '@astryxdesign/core/Icon'
+import { Text } from '@astryxdesign/core/Text'
+
+interface Props {
+  /** The header's pages, in order, already resolved for this locale. */
+  items: { href: string; label: string; current: boolean }[]
+  /** Accessible name of the trigger. */
+  label: string
+}
+
+const { items, label } = Astro.props
+---
+
+{/* The page tabs on phones (below sm), where 글 · 프로젝트 · 소개 plus the
+    language menu and theme toggle no longer fit in one row: in English they
+    ran ~90px past a 320px screen. On sm and up Base.astro shows the tabs
+    inline instead and this is hidden.
+    Same native <details> disclosure as LangSwitcher, and the same trigger box
+    (36px, 8px corners, hover tint), so it needs no island. The icon swaps from
+    menu to close while open. data-header-menu opts it into the light-dismiss
+    script in Base.astro. */}
+<details class="group relative sm:hidden" data-header-menu>
+  <summary class="flex items-center justify-center size-9 rounded-(--radius-element) cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-ink-700 hover:bg-ink-50 hover:text-ink-900 group-open:bg-ink-50 group-open:text-ink-900 focus-visible:outline-2 focus-visible:outline-accent transition-colors">
+    <span class="group-open:hidden inline-flex" aria-hidden="true">
+      <Icon icon="menu" size="md" />
+    </span>
+    <span class="hidden group-open:inline-flex" aria-hidden="true">
+      <Icon icon="close" size="md" />
+    </span>
+    <span class="sr-only">{label}</span>
+  </summary>
+
+  {/* Right-aligned under the trigger, like the language menu, so it never runs
+      off a phone's edge. The current page is stated, not offered: aria-current,
+      an accent bar and full-strength ink. */}
+  <ul
+    class="absolute right-0 top-full mt-2 min-w-40 p-1 m-0 list-none rounded-(--radius-element) border border-ink-100 bg-(--color-background-popover) shadow-med z-50"
+    aria-label={label}
+  >
+    {items.map(({ href, label: itemLabel, current }) => (
+      <li>
+        <a
+          href={href}
+          aria-current={current ? 'page' : undefined}
+          class={`flex items-center gap-2 px-3 py-2 rounded-(--radius-inner) no-underline hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-accent ${current ? 'text-ink-900' : 'text-ink-700 hover:text-ink-900'}`}
+        >
+          <span
+            class={`w-0.5 self-stretch rounded-full ${current ? 'bg-accent' : 'bg-transparent'}`}
+            aria-hidden="true"
+          />
+          <Text weight={current ? 'semibold' : undefined} color="inherit">
+            {itemLabel}
+          </Text>
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>

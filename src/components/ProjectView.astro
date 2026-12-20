@@ -1,0 +1,83 @@
+---
+import type { SideProject } from '../content/service'
+import ArticleBody from './ArticleBody.astro'
+import { localeHref, type Locale } from '../shared/i18n'
+import { t } from '../copy/strings'
+import { Badge } from '@astryxdesign/core/Badge'
+import { Divider } from '@astryxdesign/core/Divider'
+import { Heading } from '@astryxdesign/core/Heading'
+import { Icon } from '@astryxdesign/core/Icon'
+import { Link } from '@astryxdesign/core/Link'
+import { Text } from '@astryxdesign/core/Text'
+
+interface Props {
+  locale: Locale
+  project: SideProject
+  /** Body text, already read at build time by the page's getStaticPaths. */
+  content: string
+}
+
+const { locale, project, content } = Astro.props
+const strings = t(locale.lang)
+const backHref = localeHref(locale, '/projects')
+---
+
+{/* A project's own page: the card's facts as a header, then a body written
+    in the article format and rendered as the posts are (ArticleBody). */}
+<div class="animate-page-enter">
+  <header class="max-w-[768px] mx-auto px-6 pt-10 sm:pt-14 pb-8 break-keep">
+    <div class="animate-reveal">
+      <Link href={backHref} color="secondary" className="mb-6 inline-flex items-center gap-1">
+        <Icon icon="chevronLeft" size="sm" />
+        {strings.projects.back}
+      </Link>
+
+      <div class="flex items-baseline justify-between gap-3">
+        <Heading level={1} className="text-pretty">
+          {project.name}
+        </Heading>
+        <Text type="supporting" hasTabularNumbers className="shrink-0">
+          {project.year}
+        </Text>
+      </div>
+      {project.role && (
+        <Text as="p" display="block" type="supporting" color="accent" className="mt-2">
+          {project.role}
+        </Text>
+      )}
+      <Text as="p" display="block" type="large" color="secondary" className="mt-3 text-pretty">
+        {project.tagline}
+      </Text>
+
+      <ul class="flex flex-wrap gap-1.5 mt-5">
+        {project.stack.map((tech) => (
+          <li>
+            <Badge label={tech} />
+          </li>
+        ))}
+      </ul>
+      {/* The live site. Same tab and the same external-link glyph as the
+          about page's links. */}
+      <Text as="p" display="block" className="mt-5">
+        <Link href={project.url} color="primary">
+          {project.urlLabel}
+          <Icon icon="externalLink" size="xsm" color="secondary" className="ml-1" />
+        </Link>
+      </Text>
+    </div>
+  </header>
+
+  <div class="max-w-[768px] mx-auto">
+    <Divider />
+  </div>
+
+  <ArticleBody content={content} fallbackAlt={project.name} />
+
+  <div class="max-w-[768px] mx-auto px-6 pb-20">
+    <Divider className="mb-10" />
+    <Link href={backHref} color="secondary" className="inline-flex items-center gap-1">
+      <Icon icon="chevronLeft" size="sm" />
+      {strings.projects.back}
+    </Link>
+  </div>
+</div>

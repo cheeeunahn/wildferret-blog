@@ -3,7 +3,8 @@ import { Markdown } from '@astryxdesign/core/Markdown'
 /**
  * Astryx's Markdown, for the parts of an article body it styles better than
  * hand-built markup (bullet and numbered lists). Rendered statically from
- * ArticleView.astro, never hydrated, so it ships no JavaScript.
+ * ArticleBody.astro (posts and project pages), never hydrated, so it ships no
+ * JavaScript.
  *
  * It exists because Markdown takes its source as a string child, and Astro
  * replaces a React component's children with pre-rendered slot HTML; passed

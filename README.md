@@ -287,54 +287,62 @@ pnpm install   # also installs the lefthook git hooks
 ```
 public/
 ├── assets/
-│   ├── audio/                # The about hero's ambient sound
-│   └── images/               # Article covers and other site imagery
-├── _headers                  # Security headers, incl. the CSP
-└── favicon.svg               # Site icon (must stay at root)
+│   ├── audio/                 # The about hero's ambient sound
+│   └── images/                # Article covers and other site imagery
+├── _headers                   # Security headers, incl. the CSP
+└── favicon.svg                # Site icon (must stay at root)
 src/
-├── client/summarizer.ts      # Chrome built-in AI calls
+├── client/summarizer.ts       # Chrome built-in AI calls
 ├── components/
-│   ├── AboutView.astro       # About page markup, mounted by /about and /[lang]/about
-│   ├── AiSummary.tsx         # Island: on-device "Summarize with AI"
-│   ├── ArticleCard.astro     # A post row on the home list
-│   ├── ArticleMarkdown.tsx   # Article lists through Astryx Markdown — static, not an island
-│   ├── ArticleView.astro     # Article page markup (header, body, AI summary)
-│   ├── CategoryFilter.tsx    # Island: home search + category pills
-│   ├── FerretHero.astro      # The about page's interactive ferret illustration
-│   ├── HeroSoundButton.tsx   # The hero's sound IconButton — static, not an island
-│   ├── HomeView.astro        # Home page markup, mounted by / and /[lang]/
-│   ├── LangSwitcher.astro    # Header language menu (plain links, no JS)
-│   └── ThemeToggle.tsx       # Island: light/dark switch
-├── content/                  # Logic, run at build time
-│   ├── parser.ts             # Article-content parser, safe inline formatter
-│   └── service.ts            # articlesIn / langsForSlug / localizeArticle / aboutCopy
-├── copy/strings.ts           # All UI text, per language
-├── data/                     # Pure data, no logic
-│   ├── article-content/      # One file per article body; English in en/ (+ its own README)
-│   ├── about.ts              # About-page copy, per language
-│   ├── articleTypes.ts       # `Article` types and the category list
-│   └── articles.ts           # Article[] (newest first)
-├── directives/summarizer.ts  # client:summarizer, hydrates AiSummary only where Chrome's AI exists
-├── layouts/Base.astro        # <head>, header, footer, <slot /> — the shared shell
-├── pages/                    # File-based routes; each page is a thin wrapper
-│   ├── [lang]/               # The same pages under /kr/… and /en/…
-│   ├── article/[slug].astro  # /article/:slug
-│   ├── 404.astro             # One page for every miss, in both languages
-│   ├── about.astro           # /about
-│   └── index.astro           # /                (Korean, canonical)
-├── shared/                   # Pure helpers, importable from any layer
-│   ├── assetUrl.ts           # Deployment-safe asset URL resolver
-│   ├── i18n.ts               # Locales and language-aware hrefs
-│   └── siteUrl.ts            # href / toAppPath — base-aware routes
+│   ├── AboutView.astro        # About page markup, mounted by /about and /[lang]/about
+│   ├── AiSummary.tsx          # Island: on-device "Summarize with AI"
+│   ├── ArticleBody.astro      # A body in the article format, rendered — shared by posts and project pages
+│   ├── ArticleCard.astro      # A post row on the home list
+│   ├── ArticleMarkdown.tsx    # Article lists through Astryx Markdown — static, not an island
+│   ├── ArticleView.astro      # Article page markup (header, body, AI summary)
+│   ├── CategoryFilter.tsx     # Island: home search + category pills
+│   ├── FerretHero.astro       # The about page's interactive ferret illustration
+│   ├── HeroSoundButton.tsx    # The hero's sound IconButton — static, not an island
+│   ├── HomeView.astro         # Home page markup, mounted by / and /[lang]/
+│   ├── LangSwitcher.astro     # Header language menu (plain links, no JS)
+│   ├── NavMenu.astro          # Phone-only header menu of the page tabs (plain links, no JS)
+│   ├── ProjectView.astro      # Project detail page markup, mounted by /projects/:slug
+│   ├── ProjectsView.astro     # Projects page markup, mounted by /projects and /[lang]/projects
+│   └── ThemeToggle.tsx        # Island: light/dark switch
+├── content/                   # Logic, run at build time
+│   ├── parser.ts              # Article-content parser, safe inline formatter
+│   └── service.ts             # articlesIn / langsForSlug / localizeArticle / aboutCopy / projectsCopy
+├── copy/strings.ts            # All UI text, per language
+├── data/                      # Pure data, no logic
+│   ├── article-content/       # One file per article body; English in en/ (+ its own README)
+│   ├── project-content/       # One body per project page; English in en/
+│   ├── about.ts               # About-page copy, per language
+│   ├── articleTypes.ts        # `Article` types and the category list
+│   ├── articles.ts            # Article[] (newest first)
+│   └── projects.ts            # Projects-page copy (side projects), per language
+├── directives/summarizer.ts   # client:summarizer, hydrates AiSummary only where Chrome's AI exists
+├── layouts/Base.astro         # <head>, header, footer, <slot /> — the shared shell
+├── pages/                     # File-based routes; each page is a thin wrapper
+│   ├── [lang]/                # The same pages under /kr/… and /en/…
+│   ├── article/[slug].astro   # /article/:slug
+│   ├── projects/[slug].astro  # /projects/:slug
+│   ├── 404.astro              # One page for every miss, in both languages
+│   ├── about.astro            # /about
+│   ├── index.astro            # /                (Korean, canonical)
+│   └── projects.astro         # /projects
+├── shared/                    # Pure helpers, importable from any layer
+│   ├── assetUrl.ts            # Deployment-safe asset URL resolver
+│   ├── i18n.ts                # Locales and language-aware hrefs
+│   └── siteUrl.ts             # href / toAppPath — base-aware routes
 └── styles/
-    ├── astryx/               # The Astryx theme (source + built CSS)
-    └── global.css            # Layered imports, webfonts, token aliases
+    ├── astryx/                # The Astryx theme (source + built CSS)
+    └── global.css             # Layered imports, webfonts, token aliases
 docs/
-├── adr/                      # Architecture decision records
-├── sbom/                     # Generated SBOM — do not edit by hand
-└── trd/                      # Technical requirements (Astryx migration)
-eslint-rules/                 # Repo-local lint rules (layers, islands, links, XSS, Astryx colors and type)
-scripts/                      # Translation, card images, docs sync (status + hooks), stale-code check, SBOM
+├── adr/                       # Architecture decision records
+├── sbom/                      # Generated SBOM — do not edit by hand
+└── trd/                       # Technical requirements (Astryx migration)
+eslint-rules/                  # Repo-local lint rules (layers, islands, links, XSS, Astryx colors and type)
+scripts/                       # Translation, card images, docs sync (status + hooks), stale-code check, SBOM
 ```
 
 <!-- docs:layout:end -->

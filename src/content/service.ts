@@ -1,5 +1,5 @@
 /**
- * The content layer: every read of article and about-page data goes through
+ * The content layer: every read of article, about-page and projects-page data goes through
  * here. It runs at build time, inside getStaticPaths and page frontmatter —
  * there is no request-time server behind it.
  *
@@ -10,13 +10,15 @@
 
 import { about } from '../data/about'
 import type { AboutCopy } from '../data/about'
+import { projects } from '../data/projects'
+import type { ProjectsCopy, SideProject } from '../data/projects'
 import { articles } from '../data/articles'
 import { CATEGORIES } from '../data/articleTypes'
 import type { Article, LocalizedArticle, TranslatedLang } from '../data/articleTypes'
 import type { Lang } from '../shared/i18n'
 
 export { CATEGORIES }
-export type { LocalizedArticle }
+export type { LocalizedArticle, SideProject }
 
 /**
  * Resolve an article into `lang`, or null when it has not been written in that
@@ -52,4 +54,9 @@ export function langsForSlug(slug: string): Lang[] {
 /** The about page's copy in one language. */
 export function aboutCopy(lang: Lang): AboutCopy {
   return about[lang]
+}
+
+/** The projects page's copy in one language. */
+export function projectsCopy(lang: Lang): ProjectsCopy {
+  return projects[lang]
 }

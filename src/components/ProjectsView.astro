@@ -1,0 +1,126 @@
+---
+import { projectsCopy } from '../content/service'
+import { localeHref, type Locale } from '../shared/i18n'
+import { t } from '../copy/strings'
+import { resolveAssetUrl } from '../shared/assetUrl'
+import { Badge } from '@astryxdesign/core/Badge'
+import { ClickableCard } from '@astryxdesign/core/ClickableCard'
+import { Heading } from '@astryxdesign/core/Heading'
+import { Icon } from '@astryxdesign/core/Icon'
+import { Text } from '@astryxdesign/core/Text'
+
+interface Props {
+  locale: Locale
+}
+
+const { locale } = Astro.props
+const copy = projectsCopy(locale.lang)
+const strings = t(locale.lang)
+---
+
+<div class="animate-page-enter">
+  <section class="max-w-[768px] mx-auto px-6 pt-10 sm:pt-14 pb-20 break-keep">
+    <div class="animate-reveal mb-10">
+      <Heading level={1} className="mb-2 text-pretty">
+        {copy.heading}
+      </Heading>
+      <Text as="p" display="block" color="secondary">
+        {copy.intro}
+      </Text>
+    </div>
+
+    {/* One card per project, newest first, each the full width of the column. */}
+    <ul class="space-y-6">
+      {copy.projects.map((project, index) => (
+        /* An inline delay, not reveal-delay-<n>: Tailwind cannot see a class
+           name built at render time. */
+        <li class="animate-reveal" style={`animation-delay: ${0.2 + index * 0.1}s`}>
+          {/* The whole card opens the project's own page, which links to the
+              live site. A static ClickableCard's <a href> is visually hidden
+              and its click handler never ships, so the [&>a] utilities stretch
+              that anchor over the card (see ArticleCard.astro). */}
+          <ClickableCard
+            href={localeHref(locale, `/projects/${project.slug}`)}
+            label={project.name}
+            padding={0}
+            className="group overflow-hidden flex flex-col sm:flex-row [&>a]:inset-0! [&>a]:size-auto! [&>a]:m-0! [&>a]:[clip:auto]! [&>a]:z-1!"
+          >
+            {/* On sm and up the picture stands beside the text; on a phone,
+                where a side column would leave the text no room, it sits above
+                it as a 16:9 banner (its own file when the picture is tall, so
+                it stays sharp). A `cover` picture fills its box; a `contain`
+                one is shown whole on the white plate the post covers use, and
+                like them skips the dark theme's image dimming, which would
+                turn its white paper grey against the plate.
+                The class strings are written out in full so Tailwind sees them. */}
+            <div
+              class={`shrink-0 overflow-hidden sm:w-40 ${project.image.fit === 'cover' ? 'bg-ink-50' : 'bg-thumb-plate'}`}
+            >
+              <picture>
+                {project.image.banner && (
+                  <source
+                    media="(max-width: 639px)"
+                    srcset={resolveAssetUrl(project.image.banner)}
+                  />
+                )}
+                <img
+                  src={resolveAssetUrl(project.image.src)}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                  loading="lazy"
+                  decoding="async"
+                  class={`block w-full aspect-video transition-transform duration-(--duration-medium-min) group-hover:scale-[1.03] ${
+                    project.image.fit === 'cover'
+                      ? 'object-cover sm:aspect-auto'
+                      : 'object-contain p-3 sm:aspect-auto sm:h-full dark:filter-none'
+                  }`}
+                />
+              </picture>
+            </div>
+
+            <div class="flex min-w-0 flex-1 flex-col gap-2 p-5 sm:p-6">
+              <div class="flex items-baseline justify-between gap-3">
+                <Heading
+                  level={2}
+                  className="text-pretty group-hover:text-ink-600 transition-colors"
+                >
+                  {project.name}
+                </Heading>
+                <Text type="supporting" hasTabularNumbers className="shrink-0">
+                  {project.year}
+                </Text>
+              </div>
+              {project.role && (
+                <Text type="supporting" color="accent">
+                  {project.role}
+                </Text>
+              )}
+              <Text as="p" display="block">
+                {project.tagline}
+              </Text>
+              <Text as="p" display="block" color="secondary">
+                {project.summary}
+              </Text>
+              <ul class="flex flex-wrap gap-1.5 pt-2">
+                {project.stack.map((tech) => (
+                  <li>
+                    <Badge label={tech} />
+                  </li>
+                ))}
+              </ul>
+              {/* Not a second link: the card is already one. mt-auto keeps it
+                  at the foot of the card beside the tall screenshot. */}
+              <div class="mt-auto pt-4">
+                <Text type="supporting" color="accent">
+                  {strings.projects.more}
+                  <Icon icon="chevronRight" size="xsm" color="accent" className="ml-0.5" />
+                </Text>
+              </div>
+            </div>
+          </ClickableCard>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>

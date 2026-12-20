@@ -65,6 +65,7 @@ export default defineConfig({
           'react',
           'react/jsx-runtime',
           'react-dom/server',
+          '@astryxdesign/core/Badge',
           '@astryxdesign/core/Blockquote',
           '@astryxdesign/core/Button',
           '@astryxdesign/core/Card',
