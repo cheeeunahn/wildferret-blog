@@ -2,13 +2,15 @@ export const seoulAiClubContent = `
 ## 요약
 
 - 서울 AI 클럽은 AI를 함께 공부하며 블로그와 아케이드를 만드는 스터디 모임이다. 나는 기여자로 참여한다.
-- 여기서는 내가 시작한 릴레이 비주얼 노벨 《202호의 사모예드》와 인스타그램 웹툰 「화요일 밤 9시」를 소개한다.
+- 릴레이 비주얼 노벨 《202호의 사모예드》와 인스타그램 웹툰 「화요일 밤 9시」를 시작했다.
 
 ---
 
 ## 202호의 사모예드
 
 ![202호의 사모예드 타이틀 화면](/assets/images/seoul-ai-club-vn-title.webp "타이틀 화면. 옆집에 이사 온… 그 분은 조금 특별한 이웃입니다.")
+
+비주얼 노벨은 [seoulaiclub.com/relay-visual-novel](https://seoulaiclub.com/relay-visual-novel/)에 있다.
 
 ### 대학생 때 그리고 싶었던 이야기
 
@@ -22,7 +24,7 @@ export const seoulAiClubContent = `
 
 ### 캐릭터와 세계관
 
-캐릭터는 먼저 Gemini로 이미지를 생성해 정했다. 스타일리시한 집주인 할머니는 처음 컨셉부터 있었다.
+먼저 Gemini로 이미지를 생성해 캐릭터를 정했다. 스타일리시한 집주인 할머니는 처음 컨셉부터 있었다.
 
 ![김강아지 캐릭터](/assets/images/seoul-ai-club-vn-kangaji.webp "김강아지. 냉장고를 한 손으로 드는데 성격은 아주 순하다.")
 ![서나리 캐릭터](/assets/images/seoul-ai-club-vn-nari.webp "서나리. 속으로는 할 말이 많지만 입 밖으로는 '아… 네…'")

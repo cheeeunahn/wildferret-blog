@@ -87,8 +87,8 @@ const ko: ProjectsCopy = {
     {
       ...DIVELOG,
       name: '다이브로그 · DiveLog',
-      tagline: '애니메이션을 기록하고, 친구와도 공유해보세요',
-      summary: '기록할 때마다 작은 잠수함이 한 칸씩 더 깊이 내려가는 애니메이션 다이어리',
+      tagline: '애니메이션을 기록하고 친구와 공유하는 다이어리',
+      summary: '애니메이션을 기록할 때마다 작은 잠수함이 한 칸씩 더 깊이 내려간다.',
       image: {
         ...DIVELOG.image,
         alt: '다이브로그의 바다 화면. 깊고 푸른 바다에 잠수함이 물고기, 해파리와 함께 떠 있다.',
@@ -103,7 +103,7 @@ const ko: ProjectsCopy = {
       role: '기여자',
       tagline: 'AI를 함께 공부하는 모임의 블로그와 아케이드',
       summary:
-        '멤버들이 AI로 일하는 법을 글로 나누고, 릴레이로 이어 만든 게임과 음악을 아케이드에 올려요',
+        '멤버들이 AI로 일하는 법을 글로 나누고, 릴레이로 만든 게임과 음악을 아케이드에 올린다.',
       image: {
         ...SEOUL_AI_CLUB.image,
         alt: '손글씨로 "서울AI클럽"이라고 쓰고, 그 아래 "바이브코딩"이 떠 있는 모니터를 그린 그림',
@@ -125,11 +125,11 @@ const en: ProjectsCopy = {
     {
       ...DIVELOG,
       name: 'DiveLog',
-      tagline: 'Log the anime you watch, and share it with friends',
+      tagline: 'A diary for logging anime and sharing it with friends',
       summary: 'An anime diary where every title you log takes a little submarine one step deeper.',
       image: {
         ...DIVELOG.image,
-        alt: "DiveLog's sea screen: a submarine afloat in the deep blue among a fish and a jellyfish.",
+        alt: "DiveLog's sea screen. A submarine floats in deep blue water with a fish and a jellyfish.",
       },
       stack: [...DIVELOG.stack],
       loadContent: () =>
@@ -141,7 +141,7 @@ const en: ProjectsCopy = {
       role: 'Contributor',
       tagline: 'The blog and arcade of a group that studies AI together',
       summary:
-        'Members write up how they work with AI, and put the games and music they make in relays into the arcade.',
+        'Members write about how they work with AI and add games and music made in relays to the arcade.',
       image: {
         ...SEOUL_AI_CLUB.image,
         alt: 'A hand-drawn sign reading "Seoul AI Club" over a monitor that says "vibe coding" in Korean',

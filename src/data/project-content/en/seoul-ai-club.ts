@@ -2,7 +2,7 @@ export const seoulAiClubContentEn = `
 ## Summary
 
 - Seoul AI Club is a group that studies AI together and builds a blog and an arcade. I'm a contributor.
-- Here I describe two projects I started there: the relay visual novel **The Samoyed in 202** (《202호의 사모예드》) and the Instagram webtoon **Tuesday, 9pm** (「화요일 밤 9시」).
+- I started the relay visual novel **The Samoyed in 202** (《202호의 사모예드》) and the Instagram webtoon **Tuesday, 9pm** (「화요일 밤 9시」) there.
 
 ---
 
@@ -10,9 +10,11 @@ export const seoulAiClubContentEn = `
 
 ![Title screen of The Samoyed in 202](/assets/images/seoul-ai-club-vn-title.webp "The title screen. The neighbour who just moved in next door… is a little special.")
 
+The visual novel is at [seoulaiclub.com/relay-visual-novel](https://seoulaiclub.com/relay-visual-novel/).
+
 ### A story I wanted to draw in college
 
-I wanted to draw this story as a webtoon when I was in college. 서나리, a college student, gets a new neighbour in 202, the flat next door: 김강아지, a two-metre-tall Samoyed beast-man. Nobody except Nari finds him strange.
+I wanted to draw this story as a webtoon when I was in college. 김강아지, a two-metre-tall Samoyed beast-man, moves into flat 202, next door to college student 서나리. Nobody except Nari finds him strange.
 
 The concept is almost the same as what I came up with then. Other members of the study group wrote the rest of the story.
 
@@ -42,7 +44,7 @@ The study group meets every Tuesday at 9pm. I've long been interested in webtoon
 
 ### Drawn by hand, refined with AI
 
-I drew the initial sketches and character concepts by hand, based on my impression of each member. Then I showed the drawings to Codex and asked it to refine the designs and turn them into character sheets.
+I drew the initial sketches and character concepts by hand, based on my impression of each member. I showed the drawings to Codex and asked it to refine the characters and make character sheets describing their features.
 
 ![A ballpoint hand sketch](/assets/images/seoul-ai-club-toon-hand-sketch.webp "A ballpoint hand sketch")
 ![The character lineup refined with Codex](/assets/images/seoul-ai-club-toon-lineup.webp "The character lineup refined with Codex")
@@ -63,5 +65,5 @@ We posted character introductions, episodes 1 and 2, and a special episode about
 ![The first cut of episode 1](/assets/images/seoul-ai-club-toon-ep01.webp "Episode 1, «The Clattering Button Workshop» (우당탕 버튼 공방)")
 ![The first cut of episode 2](/assets/images/seoul-ai-club-toon-ep02.webp "Episode 2, «The First Baton» (첫 번째 바통)")
 
-![The first cut of the special episode](/assets/images/seoul-ai-club-toon-sp01.webp "The special episode, «Come Visit Café Oiyo» (카페 오이오에 놀러 오세요), introducing the group's winter exhibition. This one also got a coloured version.")
+![The first cut of the special episode](/assets/images/seoul-ai-club-toon-sp01.webp "The special episode, «Come Visit Café Oiyo» (카페 오이오에 놀러 오세요), introducing the group's winter exhibition. There is also a coloured version.")
 `

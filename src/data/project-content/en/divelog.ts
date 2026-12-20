@@ -52,13 +52,13 @@ New visitors can start logging without signing up. If they sign up later, their 
 
 ## 6. Feedback from friends
 
-I shared it with a few close friends first. They asked for more characters and a way to share with friends. Based on their feedback, I added a second guide, 나기, and share links for collections.
+I shared it with a few close friends first. They asked for more characters and a sharing feature. I added a second guide, 나기, and share links for collections in response.
 
 ## 7. Tech stack and architecture
 
 | Area | What I used |
 | --- | --- |
-| Frontend | React 19, TypeScript, Vite, and a design system of my own built on Panda CSS |
+| Frontend | React 19, TypeScript, Vite, and my own design system built with Panda CSS |
 | Server | One Cloudflare Worker serves both the static files and \`/api\` |
 | Database | Cloudflare D1 (SQLite) |
 | Anime data | AniList (search), TMDB (Korean titles and synopses) |
@@ -68,11 +68,11 @@ I shared it with a few close friends first. They asked for more characters and a
 
 ### Three places it runs
 
-DiveLog runs in three places: the React app in the browser (the client), a Cloudflare Worker behind \`/api/*\` (the server), and a D1 database. One Worker serves both the static files and the API, so there is one thing to deploy. The browser calls AniList directly for search, and the Worker asks TMDB only when it needs a Korean title. Only the server's adapters touch the database.
+DiveLog runs in three places: the React app in the browser (the client), a Cloudflare Worker that handles \`/api/*\` (the server), and a D1 database. One Worker serves both the static files and the API in a single deployment unit. The browser calls AniList directly for search. The Worker calls TMDB only when it needs a Korean title. Only the server's adapters access the database.
 
 ### Layers
 
-The client and the server are split the same way. The domain and the use cases know nothing about React, \`fetch\` or D1. Use cases depend only on ports (interfaces), and one place, the composition root, decides which implementation plugs into each.
+I use the same layers for the client and server. The domain and use cases do not depend on React, \`fetch\` or D1. Use cases depend only on ports (interfaces). I choose each implementation in a single composition root.
 
 ![DiveLog's layers](/assets/images/deepdivelog-layers-en.webp "The client and the server are split into the same layers. Thin arrows are imports and calls, dashed ones implement a port, and thick ones are requests at run time.")
 
@@ -85,30 +85,30 @@ The client and the server are split the same way. The domain and the use cases k
 | Delivery | \`presentation/\`: React screens and hooks | \`http/\`: router and routes |
 | Composition root | \`app/container.ts\` | \`index.ts\` |
 
-Screens only draw. Hooks (\`useDiary\`, \`useCollections\`) hold the state and call the use cases. Only the composition root may import an adapter. The rule isn't just written down: \`pnpm lint\` resolves every import to a real file and fails on one that crosses a layer.
+Screens only render. Hooks (\`useDiary\`, \`useCollections\`) manage state and call the use cases. Only the composition root may import an adapter. The rule is documented and enforced by \`pnpm lint\`, which resolves import paths to actual files and rejects imports that cross a layer.
 
-I split it this way to keep the parts that might change at the edges. Swapping D1 for another database means changing \`worker/infrastructure/d1/\` and the composition root. A React Native app later could reuse the domain and the use cases as they are.
+I kept replaceable parts in the outer layers. Replacing D1 with another database requires changes only to \`worker/infrastructure/d1/\` and the composition root. A future React Native app could reuse the domain and use cases as they are.
 
 ### The contract between client and server
 
-\`src/contract/api.ts\` holds the request and response types of every \`/api\` route. The client's HTTP adapters and the Worker's routes both take their types from it, so if one side changes a path or a field and the other doesn't, \`pnpm typecheck\` fails.
+\`src/contract/api.ts\` defines the request and response types for every \`/api\` route. The client's HTTP adapters and the Worker's routes both import these types. If only one side changes a path or field, \`pnpm typecheck\` fails.
 
 ### Database
 
-The tables are defined by SQL files in \`migrations/\`. Repositories don't run a write right away; they return a prepared statement (an \`Operation\`). A service collects the writes one action needs and commits them through \`UnitOfWork\`, which D1 runs as a single batch. If any part fails, all of it rolls back. Actions that touch several tables work this way, such as merging a visitor's records into an account at login, or saving a shared collection into your own diary.
+SQL files in \`migrations/\` define the tables. Repositories return a prepared SQL statement (an \`Operation\`) for each write without executing it immediately. A service collects the writes needed for one action and commits them through \`UnitOfWork\`. D1 runs them as a single batch. If any part fails, the whole batch rolls back. I use this for actions involving several tables, such as merging a visitor's records into an account at login or saving a shared collection into your own diary.
 
 ### Following one request: logging an anime
 
 1. Pressing log in the review sheet calls \`useDiary().addAnime()\`.
 2. The use case \`diary.addRecord\` cleans up the review, waits for earlier writes to finish, and calls the \`DiaryRepository\` port.
-3. \`HttpDiaryRepository\` turns the anime into a DTO and sends \`POST /diary/records\`.
-4. The Worker's router hands it to \`routes/diary.ts\`, which reads the session and calls \`diaryService\`.
+3. \`HttpDiaryRepository\` converts the anime to a DTO and sends \`POST /diary/records\`.
+4. The Worker's router passes the request to \`routes/diary.ts\`, which reads the session and calls \`diaryService\`.
 5. The service checks the body and runs the \`Operation\` the repository returned.
-6. The Worker answers with the whole diary, the client updates its state, and the sea is redrawn with the submarine 50m deeper.
+6. The Worker returns the whole diary. The client updates its state and redraws the sea with the submarine 50m deeper.
 
 ### Tests
 
-\`pnpm test\` runs in Node with no browser and no outside network. It checks the domain rules, the use cases on in-memory fake ports, and the real D1 SQL on a local SQLite. Contract tests wire the client's real HTTP adapters to the Worker's real routes in one process. CI runs lint, typecheck, test and build on every pull request.
+\`pnpm test\` runs in Node without a browser or external network access. It checks domain rules, use cases with in-memory fake ports, and the actual D1 SQL running on local SQLite. Contract tests connect the client's actual HTTP adapters to the Worker's actual routes within one process. CI runs lint, typecheck, test and build on every pull request.
 
 ## 8. Timeline
 
