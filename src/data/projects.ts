@@ -21,13 +21,15 @@ export interface ProjectImage {
   alt: string
 }
 
+export type ProjectKind = 'personal' | 'group'
+
 export interface SideProject {
   /** The detail page is /projects/<slug>. The same in every language. */
   slug: string
   name: string
   year: string
-  /** What I did on it, when it is not mine alone. */
-  role?: string
+  /** Whether I made it alone or with others. Shown as a chip on the card and the page. */
+  kind: ProjectKind
   /** One line: what the project is for. */
   tagline: string
   /** One or two sentences on what it is like. */
@@ -54,6 +56,7 @@ export interface ProjectsCopy {
 const DIVELOG = {
   slug: 'divelog',
   year: '2026',
+  kind: 'personal',
   url: 'https://deepdivelog.app',
   urlLabel: 'deepdivelog.app',
   // sea.jpg is the app's own 406px-wide screenshot: sharp in the 160px side
@@ -72,6 +75,7 @@ const DIVELOG = {
 const SEOUL_AI_CLUB = {
   slug: 'seoul-ai-club',
   year: '2026',
+  kind: 'group',
   url: 'https://seoulaiclub.com/blog/',
   urlLabel: 'seoulaiclub.com/blog',
   // The club site's own share image.
@@ -100,7 +104,6 @@ const ko: ProjectsCopy = {
     {
       ...SEOUL_AI_CLUB,
       name: '서울 AI 클럽 · Seoul AI Club',
-      role: '기여자',
       tagline: 'PM 다섯 명이 AI를 실험하는 스터디 모임',
       summary:
         '프로덕트 매니저 다섯 명이 모여 AI로 이것저것 실험하고, AI 에이전트와 바이브 코딩을 연습한다.',
@@ -138,7 +141,6 @@ const en: ProjectsCopy = {
     {
       ...SEOUL_AI_CLUB,
       name: 'Seoul AI Club',
-      role: 'Contributor',
       tagline: 'A study group of five PMs experimenting with AI',
       summary:
         'Five product managers get together to try things out with AI and practise vibe coding with AI agents.',

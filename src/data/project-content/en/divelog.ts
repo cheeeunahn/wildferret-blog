@@ -103,6 +103,8 @@ SQL files in \`migrations/\` define the tables. Repositories return a prepared S
 
 ### Following one request: logging an anime
 
+![The path one request takes when you log an anime](/assets/images/deepdivelog-request-en.webp "The numbers match the steps below. The thick line is the request from the browser to the Worker.")
+
 1. Pressing log in the review sheet calls \`useDiary().addAnime()\`.
 2. The use case \`diary.addRecord\` cleans up the review, waits for earlier writes to finish, and calls the \`DiaryRepository\` port.
 3. \`HttpDiaryRepository\` converts the anime to a DTO and sends \`POST /diary/records\`.

@@ -40,11 +40,9 @@ const backHref = localeHref(locale, '/projects')
           {project.year}
         </Text>
       </div>
-      {project.role && (
-        <Text as="p" display="block" type="supporting" color="accent" className="mt-2">
-          {project.role}
-        </Text>
-      )}
+      <div class="mt-2">
+        <Badge label={strings.projects.kind[project.kind]} variant="purple" />
+      </div>
       <Text as="p" display="block" type="large" color="secondary" className="mt-3 text-pretty">
         {project.tagline}
       </Text>

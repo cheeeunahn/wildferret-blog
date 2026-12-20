@@ -94,6 +94,8 @@ export const divelogContent = `
 
 ### 요청 하나 따라가기: 애니메이션 기록하기
 
+![애니메이션을 기록할 때 요청이 지나가는 길](/assets/images/deepdivelog-request-ko.webp "번호는 아래 단계와 같다. 굵은 선이 브라우저에서 Worker로 가는 요청이다.")
+
 1. 리뷰 시트에서 기록하기를 누르면 \`useDiary().addAnime()\`을 호출한다.
 2. 유스케이스 \`diary.addRecord\`가 리뷰를 정리하고, 앞선 쓰기가 끝나기를 기다린 뒤 \`DiaryRepository\` 포트를 호출한다.
 3. \`HttpDiaryRepository\`가 작품을 DTO로 바꿔 \`POST /diary/records\`를 보낸다.

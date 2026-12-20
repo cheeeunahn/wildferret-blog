@@ -58,6 +58,8 @@ export interface Strings {
     more: string
     /** The detail page's link back to the projects list. */
     back: string
+    /** The chip on a project card and page: made alone or with others. */
+    kind: { personal: string; group: string }
   }
   /** A `[carousel]` in an article body: the slide strip's name and its arrow buttons. */
   carousel: { label: string; previous: string; next: string }
@@ -120,6 +122,7 @@ const ko: Strings = {
   projects: {
     more: '자세히 보기',
     back: '프로젝트 목록으로',
+    kind: { personal: '개인 프로젝트', group: '그룹 프로젝트' },
   },
   carousel: { label: '이미지 슬라이드', previous: '이전 이미지', next: '다음 이미지' },
   notFound: { title: '페이지를 찾을 수 없습니다', back: '목록으로 돌아가기' },
@@ -173,6 +176,7 @@ const en: Strings = {
   projects: {
     more: 'Read more',
     back: 'Back to all projects',
+    kind: { personal: 'Personal project', group: 'Group project' },
   },
   carousel: { label: 'Image slides', previous: 'Previous image', next: 'Next image' },
   notFound: { title: 'Page not found', back: 'Back to all posts' },

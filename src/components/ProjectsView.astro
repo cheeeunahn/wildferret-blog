@@ -91,11 +91,9 @@ const strings = t(locale.lang)
                   {project.year}
                 </Text>
               </div>
-              {project.role && (
-                <Text type="supporting" color="accent">
-                  {project.role}
-                </Text>
-              )}
+              <div>
+                <Badge label={strings.projects.kind[project.kind]} variant="purple" />
+              </div>
               <Text as="p" display="block">
                 {project.tagline}
               </Text>
