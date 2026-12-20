@@ -1,11 +1,4 @@
 export const divelogContentEn = `
-## Summary
-
-- An anime diary that makes keeping a watch log feel like a game. Each title you log takes the submarine a little further down into the sea.
-- A personal project for people who watch a lot of anime. I built the code with Claude Code and the art with Codex.
-- About three weeks from prototype to the current version (11/25–12/13). I shared it with a few close friends first, and they are giving me feedback.
-
----
 
 ## 1. Background
 

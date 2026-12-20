@@ -1,10 +1,4 @@
 export const seoulAiClubContentEn = `
-## Summary
-
-- Seoul AI Club is a group of working PMs who study AI together and make all sorts of things. There are five of us, and I take part as one of the contributors.
-- This page covers the two things I contributed the most to: the relay visual novel **The Samoyed in 202** (《202호의 사모예드》) and the Instagram webtoon **Tuesday, 9pm** (「화요일 밤 9시」).
-
----
 
 ## Visual novel | The Samoyed in 202 | A story the study members wrote as a relay · [seoulaiclub.com/relay-visual-novel](https://seoulaiclub.com/relay-visual-novel/)
 
