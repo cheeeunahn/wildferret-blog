@@ -82,7 +82,7 @@ const SEOUL_AI_CLUB = {
 const ko: ProjectsCopy = {
   pageTitle: '프로젝트',
   heading: '프로젝트',
-  intro: '퇴근하고 만든 것들',
+  intro: '퇴근 후 만든 것들',
   projects: [
     {
       ...DIVELOG,
@@ -101,9 +101,9 @@ const ko: ProjectsCopy = {
       ...SEOUL_AI_CLUB,
       name: '서울 AI 클럽 · Seoul AI Club',
       role: '기여자',
-      tagline: 'AI를 함께 공부하는 모임의 블로그와 아케이드',
+      tagline: 'PM 다섯 명이 AI를 실험하는 스터디 모임',
       summary:
-        '멤버들이 AI로 일하는 법을 글로 나누고, 릴레이로 만든 게임과 음악을 아케이드에 올린다.',
+        '프로덕트 매니저 다섯 명이 모여 AI로 이것저것 실험하고, AI 에이전트와 바이브 코딩을 연습한다.',
       image: {
         ...SEOUL_AI_CLUB.image,
         alt: '손글씨로 "서울AI클럽"이라고 쓰고, 그 아래 "바이브코딩"이 떠 있는 모니터를 그린 그림',
@@ -139,9 +139,9 @@ const en: ProjectsCopy = {
       ...SEOUL_AI_CLUB,
       name: 'Seoul AI Club',
       role: 'Contributor',
-      tagline: 'The blog and arcade of a group that studies AI together',
+      tagline: 'A study group of five PMs experimenting with AI',
       summary:
-        'Members write about how they work with AI and add games and music made in relays to the arcade.',
+        'Five product managers get together to try things out with AI and practise vibe coding with AI agents.',
       image: {
         ...SEOUL_AI_CLUB.image,
         alt: 'A hand-drawn sign reading "Seoul AI Club" over a monitor that says "vibe coding" in Korean',

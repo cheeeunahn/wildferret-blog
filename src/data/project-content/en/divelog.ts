@@ -1,7 +1,7 @@
 export const divelogContentEn = `
 ## Summary
 
-- An anime diary that makes keeping a watch log feel like a game. Each title you log takes the submarine 50m deeper.
+- An anime diary that makes keeping a watch log feel like a game. Each title you log takes the submarine a little further down into the sea.
 - A personal project for people who watch a lot of anime. I built the code with Claude Code and the art with Codex.
 - About three weeks from prototype to the current version (11/25–12/13). I shared it with a few close friends first, and they are giving me feedback.
 
@@ -23,7 +23,8 @@ People who watch a lot of anime. They need to find a title by its Korean name an
 
 I chose diving to reflect how you learn more about anime as you watch more. Each title you log takes the submarine 50m down. It starts at the surface and passes the twilight zone (4 titles), the deep sea (20), the abyss (80) and the hadal zone (120), down to a maximum of 11,000m. I wanted entering a record to feel like progress in a game.
 
-![The submarine on DiveLog's sea screen](/assets/images/deepdivelog-sea-banner.webp "The sea screen. The more you log, the deeper the submarine goes.")
+![DiveLog's sea screen at 12 titles, 600m deep](/assets/images/deepdivelog-sea-600m.webp "12 titles logged, 600m deep (twilight zone)")
+![DiveLog's sea screen at 90 titles, 4,500m deep](/assets/images/deepdivelog-sea-4500m.webp "90 titles logged, 4,500m deep (abyssal zone). The sea gets darker the deeper you go.")
 
 ## 5. Key features
 
@@ -31,11 +32,14 @@ I chose diving to reflect how you learn more about anime as you watch more. Each
 
 A guide character asks for your nickname and walks you through searching for your first anime, giving it a star rating and writing a one-line review. Then the guide joins you as the submarine descends into the sea. Dialogue appears in Korean or English with Japanese voice acting. You choose 코토리 or 나기 as your guide.
 
+![DiveLog's guide picker](/assets/images/deepdivelog-onboarding-guide.webp "Picking a guide: you start with 코토리 or 나기.")
+![The first record during DiveLog's onboarding](/assets/images/deepdivelog-onboarding-record.webp "The first record: a star rating and a one-line review.")
+![The submarine heading into the sea during DiveLog's onboarding](/assets/images/deepdivelog-onboarding-dive.webp "The first dive: one logged title takes the submarine 50m down.")
+
 ### The submarine café and your bookshelf
 
 The bookshelf in the submarine's café holds the anime you've logged. You can view it as a poster grid or a list, and filter by rating, genre, studio and format. Opening a title shows a Korean synopsis and its trailer.
 
-![DiveLog onboarding](/assets/images/deepdivelog-onboarding.webp "Onboarding: 코토리 asks for your nickname.")
 ![DiveLog submarine café](/assets/images/deepdivelog-cafe.webp "The submarine café")
 ![DiveLog bookshelf](/assets/images/deepdivelog-bookshelf.webp "Your bookshelf")
 
@@ -110,21 +114,30 @@ SQL files in \`migrations/\` define the tables. Repositories return a prepared S
 
 \`pnpm test\` runs in Node without a browser or external network access. It checks domain rules, use cases with in-memory fake ports, and the actual D1 SQL running on local SQLite. Contract tests connect the client's actual HTTP adapters to the Worker's actual routes within one process. CI runs lint, typecheck, test and build on every pull request.
 
-## 8. Timeline
+## 8. Backlog (what's next)
 
-| Date | What happened |
-| --- | --- |
-| 11/25 | Prototype |
-| 11/28 | Moved into its own repo; collections, the viewing room and share links |
-| 12/5 | English version |
-| 12/6 | Second guide, 나기 |
-| 12/13 | Settings redesign; the current version |
+I keep improving it with my friends' feedback, and I'm also working on the site's performance. Reopening on the same device used to take over 3 seconds and now opens straight in (3,069ms → 51ms, measured locally), and I'm building a workflow that checks the API's response times and Cloudflare's metrics every morning.
 
-## 9. Backlog
+The health check runs on GitHub Actions. I picked the endpoints so that each one goes through a different part: static assets, the Worker, D1, the edge cache and TMDB. It sends each endpoint 5 requests, measures the median and the maximum, and marks a failure when one goes over its time budget. The results land as a table in the run's summary. This is the morning of 12/20, when all six came in under budget:
 
-These came from my friends' feedback.
+| Target | Median / max (ms) | Budget (ms) |
+| --- | --- | --- |
+| Home page | 38 / 176 | 800 |
+| Diary | 30 / 70 | 1,500 |
+| Shared page | 180 / 215 | 1,500 |
+| Popular anime | 45 / 137 | 1,500 |
+| Anime search | 115 / 128 | 2,000 |
+| AniList (external) | 87 / 142 | 2,000 |
 
-- Logging manga
-- Anime theme songs
-- Expanding the story around your records
+The same run reads Cloudflare's metrics. It puts the last 24 hours beside the 7 days before, to catch errors or responses slower than usual.
+
+| Metric | Last 24 hours | Previous 7 days |
+| --- | --- | --- |
+| Worker requests | 378 | 219 |
+| Failed requests (5xx, exceptions) | 0 | 0 |
+| Worker response time p50 / p99 | 100ms / 1,112ms | 125ms / 2,110ms |
+| D1 queries | 703 | 1,075 |
+| Failed queries | 0 | 0 |
+
+I'm thinking about adding storytelling, so that logging comes with a bit of story, and about logging manga and anime theme songs too.
 `

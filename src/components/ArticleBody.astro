@@ -1,5 +1,9 @@
 ---
 import ArticleMarkdown from './ArticleMarkdown'
+import CarouselButton from './CarouselButton'
+import { t } from '../copy/strings'
+import { imageAspect } from '../content/imageAspect'
+import type { Lang } from '../shared/i18n'
 import { formatInline, parseArticleBody } from '../content/parser'
 import { resolveAssetUrl } from '../shared/assetUrl'
 import { createElement } from 'react'
@@ -21,10 +25,14 @@ interface Props {
   content: string
   /** Alt text for an image the body gives none: the page's title. */
   fallbackAlt: string
+  /** The page's language, for the carousel's button labels. */
+  lang: Lang
 }
 
-const { content, fallbackAlt } = Astro.props
+const { content, fallbackAlt, lang } = Astro.props
 const { summary, blocks } = parseArticleBody(content)
+const strings = t(lang)
+const hasCarousel = blocks.some((b) => b.type === 'carousel')
 
 const langLabels: Record<string, string> = {
   bash: 'Terminal',
@@ -122,6 +130,26 @@ const toMarkdownList = (items: string[], ordered = false) =>
       )
     }
 
+    // One of a page's main parts: a small accent label over a display-size
+    // title, then an optional note line (a link, a one-line description).
+    if (block.type === 'part') {
+      return (
+        <header class="mt-16 mb-8 animate-reveal" style={delay(i)}>
+          <Text type="label" color="accent" weight="bold" display="block">
+            {block.label}
+          </Text>
+          <Heading level={2} type="display-3" id={block.id} className="mt-2">
+            {block.title}
+          </Heading>
+          {block.note && (
+            <Text type="supporting" color="secondary" display="block" className="mt-3">
+              <Fragment set:html={formatInline(block.note)} />
+            </Text>
+          )}
+        </header>
+      )
+    }
+
     if (block.type === 'heading' && block.level === 3) {
       return (
         <Heading level={3} id={block.id} className="mt-8 mb-4 animate-reveal" style={delayStyle(i)}>
@@ -178,6 +206,60 @@ const toMarkdownList = (items: string[], ordered = false) =>
       )
     }
 
+    // A strip of slides that scrolls sideways and snaps one slide at a time.
+    // The next slide peeks in so the strip reads as more than one image. The
+    // arrows and the count need the is:inline script below; without it they
+    // stay hidden and the strip still scrolls by swipe or trackpad.
+    if (block.type === 'carousel') {
+      const count = block.images.length
+      // Every slide is as tall as the widest one at 88% of the strip, so a
+      // 4:3 title card and 16:9 scenes line up instead of jumping in height.
+      const aspects = block.images.map((image) => imageAspect(image.src) ?? 1)
+      const widest = Math.max(...aspects)
+      return (
+        <div class="my-8 animate-reveal" style={delay(i)} data-carousel>
+          <div
+            class="flex gap-3 overflow-x-auto snap-x snap-mandatory overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            role="region"
+            aria-label={strings.carousel.label}
+            tabindex="0"
+            data-carousel-track
+          >
+            {block.images.map((image, k) => (
+              <figure
+                class="snap-start shrink-0"
+                style={`width: ${(88 * aspects[k]) / widest}%`}
+                aria-label={`${k + 1} / ${count}`}
+              >
+                <div class="overflow-hidden rounded-(--radius-container) border border-ink-100">
+                  <img
+                    src={resolveAssetUrl(image.src)}
+                    alt={image.alt || fallbackAlt}
+                    class="w-full h-auto"
+                    loading="lazy"
+                  />
+                </div>
+                {image.caption && (
+                  <figcaption class="mt-3">
+                    <Text type="supporting" display="block">
+                      <Fragment set:html={formatInline(image.caption)} />
+                    </Text>
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+          <div class="mt-3 flex items-center justify-end gap-2" data-carousel-controls hidden>
+            <CarouselButton direction="previous" label={strings.carousel.previous} />
+            <Text type="supporting" className="min-w-12 text-center tabular-nums">
+              <span data-carousel-count>{`1 / ${count}`}</span>
+            </Text>
+            <CarouselButton direction="next" label={strings.carousel.next} />
+          </div>
+        </div>
+      )
+    }
+
     if (block.type === 'image' || block.type === 'gallery') {
       const images = block.type === 'image' ? [block.image] : block.images
       const figure = (image: (typeof images)[number], className: string, style?: string) => (
@@ -201,13 +283,21 @@ const toMarkdownList = (items: string[], ordered = false) =>
       )
       if (images.length === 1) return figure(images[0], 'my-8 animate-reveal', delay(i))
       // A gallery stacks on a phone, where two images side by side would be
-      // too small to read, and becomes a row from the sm breakpoint up.
+      // too small to read, and becomes a row from the sm breakpoint up. In the
+      // row each image grows by its width ÷ height (read from the file at build
+      // time), so a portrait and a landscape image end up the same height.
       return (
         <div
           class="my-8 flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-4 animate-reveal"
           style={delay(i)}
         >
-          {images.map((image) => figure(image, 'min-w-0 sm:flex-1'))}
+          {images.map((image) =>
+            figure(
+              image,
+              'min-w-0 sm:[flex:var(--aspect)_1_0%]',
+              `--aspect: ${imageAspect(image.src) ?? 1}`,
+            ),
+          )}
         </div>
       )
     }
@@ -225,3 +315,44 @@ const toMarkdownList = (items: string[], ordered = false) =>
     )
   })}
 </article>
+
+{hasCarousel && <script is:inline>
+  // Drives every [data-carousel] on the page: the arrows scroll the strip
+  // one slide, and the count follows whichever slide is nearest the start.
+  for (const root of document.querySelectorAll('[data-carousel]')) {
+    const track = root.querySelector('[data-carousel-track]')
+    const count = root.querySelector('[data-carousel-count]')
+    const slides = [...track.children]
+    const prev = root.querySelector('[data-carousel-step="-1"]')
+    const next = root.querySelector('[data-carousel-step="1"]')
+    const current = () => {
+      const left = track.scrollLeft
+      let best = 0
+      slides.forEach((s, k) => {
+        if (
+          Math.abs(s.offsetLeft - track.offsetLeft - left) <
+          Math.abs(slides[best].offsetLeft - track.offsetLeft - left)
+        )
+          best = k
+      })
+      return track.scrollLeft + track.clientWidth >= track.scrollWidth - 2
+        ? slides.length - 1
+        : best
+    }
+    const update = () => {
+      const k = current()
+      count.textContent = `${k + 1} / ${slides.length}`
+      prev.toggleAttribute('disabled', k === 0)
+      next.toggleAttribute('disabled', k === slides.length - 1)
+    }
+    const go = (step) => {
+      const k = Math.min(slides.length - 1, Math.max(0, current() + step))
+      track.scrollTo({ left: slides[k].offsetLeft - track.offsetLeft, behavior: 'smooth' })
+    }
+    prev.addEventListener('click', () => go(-1))
+    next.addEventListener('click', () => go(1))
+    track.addEventListener('scroll', update, { passive: true })
+    root.querySelector('[data-carousel-controls]').hidden = false
+    update()
+  }
+</script>}

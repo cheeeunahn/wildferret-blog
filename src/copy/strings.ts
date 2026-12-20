@@ -59,6 +59,8 @@ export interface Strings {
     /** The detail page's link back to the projects list. */
     back: string
   }
+  /** A `[carousel]` in an article body: the slide strip's name and its arrow buttons. */
+  carousel: { label: string; previous: string; next: string }
   notFound: { title: string; back: string }
   /** Accessible name and tooltip of the header's theme toggle, by what it switches to. */
   theme: { toLight: string; toDark: string }
@@ -119,6 +121,7 @@ const ko: Strings = {
     more: '자세히 보기',
     back: '프로젝트 목록으로',
   },
+  carousel: { label: '이미지 슬라이드', previous: '이전 이미지', next: '다음 이미지' },
   notFound: { title: '페이지를 찾을 수 없습니다', back: '목록으로 돌아가기' },
   theme: { toLight: '밝은 테마로 전환', toDark: '어두운 테마로 전환' },
   summarizer: {
@@ -171,6 +174,7 @@ const en: Strings = {
     more: 'Read more',
     back: 'Back to all projects',
   },
+  carousel: { label: 'Image slides', previous: 'Previous image', next: 'Next image' },
   notFound: { title: 'Page not found', back: 'Back to all posts' },
   theme: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
   summarizer: {
