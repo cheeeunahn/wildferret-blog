@@ -56,9 +56,9 @@ If you could not run a check the change needed, say which one and why when you r
 
 Every page is prerendered to a real HTML file; no route runs as Worker code. The site is one root-path Cloudflare Worker serving those files. `@astrojs/cloudflare` is pinned to an exact version: check its `astro` peer range and bump the two together. It pulls in `@cloudflare/vite-plugin`, which can need a newer `wrangler` than the lockfile holds; `astro check` then stops with "Unable to load your Astro config", so `pnpm update wrangler` in the same change. `renovate.json` puts Astro and `wrangler` in one group for this reason.
 
-- **Edit the view, not the route.** Each page exists in three trees (see Languages), and the route files are thin wrappers that mount `HomeView`, `AboutView`, `ProjectsView`, `ProjectView` or `ArticleView` from `src/components/`. The markup lives only in the view.
-- **The phone header is full.** Below `sm`, the page tabs live in `NavMenu`, because three tabs plus the language menu and theme toggle ran past a 320px screen (by about 90px in English). Anything added to the header's right side needs a look at 320px in English.
-- **Build-time code cannot read files.** Pages prerender in workerd, where `node:fs` cannot see the repo, so a `readFileSync` in `src/content` throws during `pnpm build` even though it passes under Vitest. Read in Node from a Vite plugin in `astro.config.mjs` and hand the result over as a virtual module, as `virtual:image-aspects` does for image sizes.
+- **Edit the view, not the route.** Each page exists in three trees (see Languages); the route files only mount a view from `src/components/`, which holds the markup.
+- **The phone header is full.** Below `sm` the page tabs move into `NavMenu`: with the language menu and theme toggle they overflowed 320px in English. Check anything added there at 320px in English.
+- **Build-time code cannot read files.** Pages prerender in workerd, so `node:fs` in `src/content` fails `pnpm build` (not Vitest). Read in Node from a Vite plugin in `astro.config.mjs` and pass the result as a virtual module, like `virtual:image-aspects`.
 - **`404.astro` answers in both languages.** One `dist/client/404.html` serves every miss, `/en/` included.
 
 ## Layers
@@ -74,7 +74,7 @@ This is the rule that is easiest to break by accident. `local/no-unlisted-island
 
 - **Astryx components render to static HTML from `.astro`.** They are React, but without `client:*` they ship no JavaScript, so anything needing a click handler renders dead. Use display components that way and switch interactive features off (`CodeBlock hasCopyButton={false}`, `Text hasTruncateTooltip={false}`). Interactive Astryx controls belong inside an island.
 - **A static `ClickableCard` does not link on its own.** Its `<a href>` is visually hidden, and a click on the card navigates through a React `onClick` that never ships from `.astro`. `ArticleCard.astro` stretches the anchor over the card with `[&>a]:inset-0! [&>a]:size-auto! [&>a]:m-0! [&>a]:[clip:auto]! [&>a]:z-1!` (the `!` beats StyleX's specificity). Any other static `ClickableCard` needs the same; after an Astryx upgrade, check that the `<a>` is still a direct child.
-- **Not every `.tsx` is an island.** `HeroSoundButton.tsx` wraps `IconButton` and renders statically from `FerretHero.astro`; the hero's `is:inline` script drives it through `aria-pressed` and `data-*`. `CarouselButton.tsx` is the same: `ArticleBody.astro`'s inline script finds it by `data-carousel-step`. `ArticleMarkdown.tsx` renders article lists statically (see below).
+- **Not every `.tsx` is an island.** `HeroSoundButton.tsx` and `CarouselButton.tsx` wrap `IconButton` and render statically; the `is:inline` scripts in `FerretHero.astro` and `ArticleBody.astro` drive them through `aria-pressed` and `data-*`. `ArticleMarkdown.tsx` renders article lists statically (see below).
 - **Compose Astryx components inside one `.tsx`, not in `.astro`.** Astro renders each React component on its own, so `<List><ListItem/></List>` written in `.astro` loses the React context that draws the markers, and a component that takes a string child (`Markdown`) receives pre-rendered HTML instead and throws. Put such a tree in a small static `.tsx` that takes plain props, as `ArticleMarkdown.tsx` does.
 - **Why each island hydrates as it does:**
   - `ThemeToggle` is `client:only`: it reads `document.documentElement` in a `useState` initializer. Its fixed-size wrapper in `Base.astro` keeps the header from shifting on mount. It stays a native `<button>`, because `IconButton` would put Astryx's ~31 KB button chunk on every page.
@@ -93,18 +93,18 @@ Astro does not prefix `<a href>` with the configured `base`, and there is no rou
 
 ## Languages
 
-| URL                                                             | Language | Role                                            |
-| --------------------------------------------------------------- | -------- | ----------------------------------------------- |
-| `/`, `/about`, `/projects`, `/projects/:slug`, `/article/:slug` | Korean   | canonical; `<link rel="canonical">` points here |
-| `/kr/…`                                                         | Korean   | explicit-prefix alias, canonicalised onto `/`   |
-| `/en/…`                                                         | English  | canonical for itself                            |
+| URL     | Language | Role                                            |
+| ------- | -------- | ----------------------------------------------- |
+| `/…`    | Korean   | canonical; `<link rel="canonical">` points here |
+| `/kr/…` | Korean   | explicit-prefix alias, canonicalised onto `/`   |
+| `/en/…` | English  | canonical for itself                            |
 
 - **Language lives in the URL, never in client state.** Every page is a static file, so there is nothing to read a preference from at request time. That is why a `Locale` is `{ lang, prefix }`: `''` and `'/kr'` are the same language at different URLs, and links must stay in the prefix the reader came through.
 - **Korean has two spellings.** `kr` in URLs (`LANG_SEGMENTS`), `ko` in `<html lang>` and `hreflang` (`HTML_LANGS`).
-- **No user-visible literal in a template.** UI text lives in `src/copy/strings.ts`, about and projects copy in `src/data/about.ts` and `src/data/projects.ts`. A missing key is a type error, but a hardcoded Korean string leaks silently into `/en/`. The hero's `is:inline` script reads its text from `data-*` attributes, so the script stays static.
+- **No user-visible literal in a template.** UI text lives in `src/copy/strings.ts`, about and projects copy in `src/data/`. A missing key is a type error, but a hardcoded Korean string leaks silently into `/en/`. The hero's `is:inline` script reads its text from `data-*` attributes, so the script stays static.
 - **Islands get their strings as props and never import `t`,** so each ships only the strings it renders. Props are serialized into the HTML, so a function such as `resultsCount(n)` cannot be passed: precompute its outputs in the `.astro` parent.
-- **The language switcher is a native `<details>` menu of plain links**, not Astryx's `DropdownMenu`, which would need an island on every page. Its targets always carry an explicit prefix, so `/en/about ↔ /kr/about` round-trips. The phone `NavMenu` is built the same way; both carry `data-header-menu`, which opts them into the one inline light-dismiss script in `Base.astro`.
-- **Project pages are written in both languages by hand.** `projects.ts` is keyed by `Lang`, so every project has a route in every tree, and the translation hook and workflow do not look at `src/data/project-content/`. Write `en/` alongside the Korean.
+- **The language switcher is a native `<details>` menu of plain links**, not Astryx's `DropdownMenu`, which would need an island on every page. Its targets always carry an explicit prefix, so `/en/about ↔ /kr/about` round-trips. The phone `NavMenu` works the same way; `data-header-menu` opts both into the light-dismiss script in `Base.astro`.
+- **Project pages are written in both languages by hand.** Every project has a route in every tree, and the translation hook and workflow skip `src/data/project-content/`, so write `en/` alongside the Korean.
 - **A post with no English version is left out** of the English index and gets no `/en/` route; the switcher on it falls back to the `/en` home. Untranslated Korean is never served at an English URL.
 - **Adding a language:** add it to `LANGS`, `LANG_SEGMENTS` and `HTML_LANGS` in `i18n.ts`, then its column in `strings.ts` and `about.ts`. TypeScript points at every remaining hole.
 
@@ -113,8 +113,7 @@ Astro does not prefix `<a href>` with the configured `base`, and there is no rou
 How to add a post, its metadata and the content format are in the README's "Writing articles". For an agent changing the code:
 
 - **Bodies are read at build time** in `getStaticPaths`, so a broken `loadContent` fails `pnpm build` instead of degrading at runtime. There is no loading or error state to render.
-- **A new block type starts in the parser.** Add it to the `ArticleBlock` union and `classifyBlock()` in `src/content/parser.ts`, then give it a branch in `ArticleBody.astro`, which renders bodies for both posts and project pages. `classifyBlock()` is order-dependent: table detection stays after list detection.
-- **Use `~~~` for code fences in article bodies**, not backticks, because bodies are template literals.
+- **A new block type starts in the parser.** Add it to the `ArticleBlock` union and `classifyBlock()` in `src/content/parser.ts`, then give it a branch in `ArticleBody.astro` (posts and project pages). `classifyBlock()` is order-dependent: table detection stays after list detection.
 
 ## Automatic Translation
 
@@ -176,7 +175,7 @@ The "AI로 요약하기 / Summarize with AI" button summarizes the post on the r
 - **The colors are Astryx's shipped "stone" theme,** light and dark, copied into `src/styles/astryx/stoneColors.ts` and spread into the theme; only its colors, shadows and code palette, not its fonts, scale, radii or button shapes. On top of it sits one change of our own, `indigoAccentTokens` in the same file: stone's accent is its ink, which made the site read as monochrome, so the accent and the neutral selected/hover fills are a muted indigo (hue between stone's blue and purple, low chroma, above WCAG AA). Change the hue there, not per component. That file is the one place raw color values belong, and the only source file `local/astryx-colors-only` skips (article bodies and tests aside); the rest of the theme folder is checked. The decision is ADR 0005, which supersedes ADR 0002's default colors.
 - **Colors go through the aliases in `global.css`.** `text-ink-900`, `bg-paper`, `border-ink-100` and the rest are aliases of Astryx semantic tokens, which Astryx defines with `light-dark()`. That is why there is no dark palette and almost nothing needs a `dark:` variant. To change a color, change which Astryx role the alias maps to; for a token with no alias, use `bg-(--color-…)`. Astryx's `tailwind-theme.css` bridge is not imported, because its names clash with ours.
 - **`--color-accent` stays in `@theme reference inline`,** never in `@theme`, where it would reference itself.
-- **Deliberately not Astryx components:** `ThemeToggle`'s native `<button>` and hand-drawn sun/moon (an island on every page, so it avoids Astryx's button chunk), the `<details>` language and phone nav menus, and the CSS-only hero (Astryx's version needs JavaScript).
+- **Deliberately not Astryx components:** `ThemeToggle`'s native `<button>` and hand-drawn sun/moon (an island on every page, so it avoids Astryx's button chunk), the `<details>` menus, and the CSS-only hero (Astryx's version needs JavaScript).
 - **Two raw colors are deliberate,** both in `global.css`: the fireflies' glow, because a warm light source has no Astryx role, and `--color-thumb-plate: #ffffff`, which must stay white in dark mode, and Astryx has no theme-fixed white.
 - **Type sizes change in the theme, not per component.** `src/styles/astryx/wildferretTheme.ts` raises Astryx's base from 14px to 16px (ratio unchanged), so every `Text`/`Heading` grows together; rebuild with `pnpm theme:build` and commit the output.
 - **A size or line height the scale lacks becomes a custom Text type in the theme** (`components.text`): `prose` (15px on a 1.9 line height, the article text: NanumSquareNeo is wide, so 16px on Astryx's 1.5, or even 1.75, reads dense in long Korean prose) and `compact` (15px, the about rows). `theme:build` writes their CSS but not their typing, so add each new type to `src/styles/astryx/textTypes.d.ts` too. The prose values live once, in `PROSE` in `wildferretTheme.ts`. Article lists, table cells and code blocks take the same size from overrides there, and lists the line height too. The `markdown-list` override redefines `--text-body-size`, `--text-body-leading` and `--text-code-size`, because Markdown's item text, links and inline code read those tokens rather than inheriting from the list.
