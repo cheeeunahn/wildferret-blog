@@ -42,6 +42,8 @@ Then I wrote the planning documents. Since several people take turns writing, th
 - **\`assets-todo.md\`**: the list of pictures and sounds needed. Backgrounds, one fridge CG, 11 character sprites with the expressions the script calls for, 4 BGM tracks and sound effects, and the title illustration, ticked off as they came in. The assets went from 43MB down to 15MB.
 - **\`README.md\`**: the first page of the folder. A one-page summary, the file list, and the rules for turning the script into engine data.
 
+![How the visual novel is put together](/assets/images/seoul-ai-club-vn-structure-en.webp "Each relay writer adds what is on the left: a script, a beats file, and any new images and sounds. The rules and the engine are shared by every episode.")
+
 ### Written as a relay
 
 We decided to create relay content to make studying AI together more fun. I made episode 1, the visual-novel engine (stage, dialogue box, backlog, audio) and the planning documents. Other members wrote episodes 2 to 5.
@@ -73,11 +75,13 @@ The webtoon also started from documents. The plan, the characters, the shared pr
 
 An episode is made like this:
 
+![How one webtoon panel is made](/assets/images/seoul-ai-club-toon-process-en.webp "The episode folder holds only that episode's script and files. The drawing tools and the shared prompt live in shared/ and every episode uses them. The numbers follow the steps below.")
+
 1. **Write the script.** Each episode gets a folder, and its \`README.md\` holds the narration and lines for each panel. The next column records what actually happened in that panel (dates, commits), and anything changed for the story is listed below.
 2. **Write a drawing prompt for each panel.** One file per panel, such as \`prompts/01.md\`. It describes only the scene, who stands where and their expressions, and leaves the style to the shared prompt.
 3. **Draw with \`draw.sh\`.** It joins the panel prompt with the shared prompt and runs Codex with up to five reference images. The characters' angle sheets come first; if there is room, the lineup and the style reference panel follow. When the background is a real place, its photo is attached too. The result is saved, with no text, to \`raw/\`.
-4. **Add the text with \`letter.py\`.** AI breaks Korean text, so the position and size of every speech bubble, narration box, name tag and commit strip go in \`layout.json\`, and the script sets the text in the Gaegu font and saves it to \`final/\`.
-5. **Finish where needed.** \`shade.sh\` adds grey shading while keeping the original lines, \`inset.py\` puts real screenshots on phone or laptop screens inside a panel, and \`halo.py\` draws halo light rays.
+4. **Touch up where needed, before the text.** \`shade.sh\` adds grey shading while keeping the original lines, \`inset.py\` puts real screenshots on phone or laptop screens inside a panel, and \`halo.py\` draws halo light rays. All three change the drawing in \`raw/\` and overwrite it.
+5. **Add the text with \`letter.py\`.** AI breaks Korean text, so the position and size of every speech bubble, narration box, name tag and commit strip go in \`layout.json\`, and the script sets the text in the Gaegu font and saves it to \`final/\`.
 
 ### Episodes posted
 
