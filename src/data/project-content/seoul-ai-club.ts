@@ -1,10 +1,4 @@
 export const seoulAiClubContent = `
-## 요약
-
-- 서울 AI 클럽은 AI를 함께 공부하며 이것저것 만들어보는 직장인(PM) 모임이다. 멤버는 총 5명의 PM이다. 나는 그중 한 명의 기여자로 참여한다.
-- 그중 내가 가장 많이 기여한 릴레이 비주얼 노벨 《202호의 사모예드》와 인스타그램 웹툰 「화요일 밤 9시」를 소개한다.
-
----
 
 ## 비주얼 노벨 | 202호의 사모예드 | 5명의 스터디 멤버들이 릴레이로 이어 쓴 이야기 · [seoulaiclub.com/relay-visual-novel](https://seoulaiclub.com/relay-visual-novel/)
 
